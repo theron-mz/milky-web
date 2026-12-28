@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>奶家人 · 情绪羁绊卡牌对战</title>
+  <style>
+/* ============================================================
+ * 奶家人情绪羁绊卡牌对战 · 网页版样式
+ * 暖色奶油底 + 蓝/橙双方配色 + 圆角卡牌
+ * ============================================================ */
+:root {
+  --bg: #f6f1e6;
+  --bg-deep: #efe7d7;
+  --ink: #2b2620;
+  --ink-soft: #4b4338;
+  --muted: #7c7467;
+  --line: #e6ddcc;
+  --card: #fffdf9;
+  --white: #ffffff;
+  --blue: #2f6fed;
+  --blue-deep: #1e56c9;
+  --blue-soft: #eaf1ff;
+  --blue-line: #c9dcff;
+  --orange: #ef8a25;
+  --orange-deep: #d16f0d;
+  --orange-soft: #fff1df;
+  --orange-line: #ffddb5;
+  --green: #2f9e7b;
+  --green-soft: #e7f7f1;
+  --pink: #e85d8c;
+  --pink-soft: #ffeaf2;
+  --purple: #7b5cd6;
+  --purple-soft: #f0ebff;
+  --yellow: #f6c343;
+  --red: #d94a4a;
+  --shadow: 0 16px 44px rgba(84, 63, 28, 0.10);
+  --shadow-soft: 0 8px 24px rgba(84, 63, 28, 0.07);
+  --radius: 22px;
+  --radius-small: 14px;
+  --font: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 520px at 8% -8%, rgba(255, 208, 128, 0.34), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(160, 199, 255, 0.30), transparent 58%),
+    radial-gradient(900px 700px at 50% 110%, rgba(255, 226, 174, 0.35), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body.modal-open { overflow: hidden; }
+button { font-family: inherit; }
+.hidden { display: none !important; }
+h1, h2, h3, p { margin-top: 0; }
+.muted { color: var(--muted); }
+
+/* ── 按钮 ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--white);
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease, background .14s ease, opacity .14s ease;
+  text-decoration: none;
+  line-height: 1.3;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: .48; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn.primary {
+  background: linear-gradient(135deg, #ff9f3a, #f07a1f);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(239, 138, 37, 0.35);
+}
+.btn.primary:hover { box-shadow: 0 12px 26px rgba(239, 138, 37, 0.42); }
+.btn.secondary {
+  background: linear-gradient(135deg, #4b8dff, #2f6fed);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(47, 111, 237, 0.30);
+}
+.btn.ghost {
+  background: rgba(255, 255, 255, .82);
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+.btn.ghost:hover { background: #fff; box-shadow: var(--shadow-soft); }
+.btn.danger.ghost { color: #b43c3c; border-color: #f0caca; background: #fff7f7; }
+.btn.big { padding: 14px 28px; font-size: 17px; flex-direction: column; gap: 2px; }
+.btn.big small { font-size: 11px; font-weight: 500; opacity: .88; }
+.btn.small { padding: 7px 13px; font-size: 13px; }
+.btn.action-btn { padding: 11px 18px; font-size: 15px; border: 1px solid var(--line); background: #fff; box-shadow: 0 4px 10px rgba(84, 63, 28, .05); }
+.btn.action-btn small { font-size: 11px; opacity: .7; font-weight: 600; }
+.btn.action-btn.basic { background: linear-gradient(135deg, #eef5ff, #e3eeff); border-color: var(--blue-line); color: var(--blue-deep); }
+.btn.action-btn.ultimate { background: linear-gradient(135deg, #fff3e2, #ffe7c7); border-color: var(--orange-line); color: var(--orange-deep); }
+.btn.action-btn.awaken { background: linear-gradient(135deg, #f4f0ff, #ebe3ff); border-color: #d9cbff; color: #5d3fc0; }
+.btn.action-btn.end { background: #f8f5ee; color: var(--ink-soft); }
+
+/* ── 首页 ───────────────────────────────────────────────── */
+#screen-home, #screen-game, #screen-stats { min-height: 100vh; }
+.home-shell { max-width: 1160px; margin: 0 auto; padding: 34px 24px 48px; }
+.home-topline { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 28px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  color: var(--orange-deep); background: #fff4e4; border: 1px solid var(--orange-line);
+}
+.pill.soft { color: #2e6a58; background: #eaf8f3; border-color: #c9ecdf; }
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  gap: 22px;
+  align-items: center;
+  background: linear-gradient(150deg, rgba(255, 253, 248, .96), rgba(255, 247, 232, .93));
+  border: 1px solid rgba(236, 222, 200, .9);
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+  padding: 48px 48px 42px;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: radial-gradient(520px 260px at 88% 12%, rgba(255, 196, 110, .22), transparent 70%);
+  pointer-events: none;
+}
+.hero-copy { position: relative; z-index: 2; }
+.hero h1 {
+  font-size: clamp(34px, 4.4vw, 54px);
+  line-height: 1.1;
+  letter-spacing: -.5px;
+  margin: 0 0 16px;
+  color: #2b2620;
+}
+.hero h1 span { color: var(--orange-deep); }
+.hero-sub { font-size: 17px; font-weight: 700; color: #5d5345; margin-bottom: 8px; }
+.hero-desc { font-size: 14px; color: var(--muted); max-width: 480px; margin-bottom: 26px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+.hero-mini {
+  display: flex; flex-wrap: wrap; gap: 22px;
+  padding-top: 20px; border-top: 1px dashed #e1d5c0;
+}
+.hero-mini div { display: flex; flex-direction: column; gap: 1px; }
+.hero-mini b { font-size: 24px; line-height: 1.1; color: var(--ink); }
+.hero-mini span { font-size: 12px; color: var(--muted); }
+.hero-deco { position: relative; height: 300px; z-index: 1; }
+.float-card {
+  position: absolute;
+  width: 96px; height: 126px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 20px;
+  background: #fffdf9;
+  border: 1px solid #eee2d0;
+  box-shadow: 0 16px 30px rgba(94, 72, 34, .16);
+  font-size: 46px;
+  animation: floaty 4.8s ease-in-out infinite;
+}
+.float-card::after {
+  content: ""; position: absolute; inset: 8px; border-radius: 14px;
+  border: 1px dashed rgba(206, 187, 160, .55); pointer-events: none;
+}
+.float-card.c1 { left: 8%; top: 12%; transform: rotate(-8deg); animation-delay: -0.2s; }
+.float-card.c2 { left: 42%; top: 2%; transform: rotate(5deg); animation-delay: -1.2s; }
+.float-card.c3 { left: 72%; top: 18%; transform: rotate(9deg); animation-delay: -2.1s; }
+.float-card.c4 { left: 18%; top: 52%; transform: rotate(6deg); animation-delay: -2.9s; }
+.float-card.c5 { left: 52%; top: 46%; transform: rotate(-5deg); animation-delay: -3.6s; }
+.float-card.c6 { left: 78%; top: 58%; transform: rotate(-10deg); animation-delay: -4.2s; }
+@keyframes floaty {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -12px; }
+}
+.home-features {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  margin-top: 24px;
+}
+.feature {
+  background: rgba(255, 253, 248, .82);
+  border: 1px solid rgba(236, 222, 200, .85);
+  border-radius: 20px;
+  padding: 20px 20px 18px;
+  box-shadow: var(--shadow-soft);
+}
+.feature > span { font-size: 26px; display: block; margin-bottom: 8px; }
+.feature h3 { margin: 0 0 6px; font-size: 16px; }
+.feature p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.65; }
+.home-foot { text-align: center; color: #978d7d; font-size: 12px; margin: 26px 0 0; }
+
+/* ── 游戏界面外框 ───────────────────────────────────────── */
+.game-shell { max-width: 1260px; margin: 0 auto; padding: 18px 20px 44px; }
+.game-topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px 14px;
+  position: sticky; top: 0; z-index: 20;
+  background: linear-gradient(180deg, rgba(246, 241, 230, .96) 65%, rgba(246, 241, 230, 0));
+  backdrop-filter: blur(6px);
+}
+.brand-inline { display: flex; align-items: center; gap: 8px; }
+.brand-frog { font-size: 26px; }
+.brand-text { font-size: 19px; font-weight: 900; letter-spacing: .5px; }
+.brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+.turn-banner {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: #fffdf8; border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 16px; box-shadow: var(--shadow-soft);
+}
+.turn-num { font-size: 13px; color: var(--muted); }
+.turn-num b { font-size: 17px; color: var(--ink); }
+.turn-who { font-size: 14px; font-weight: 800; padding: 3px 11px; border-radius: 999px; }
+.turn-who.blue { color: var(--blue-deep); background: var(--blue-soft); }
+.turn-who.orange { color: var(--orange-deep); background: var(--orange-soft); }
+.turn-note { font-size: 11px; color: var(--muted); }
+.top-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.boards { display: flex; flex-direction: column; gap: 14px; }
+.player-panel {
+  position: relative;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  background: rgba(255, 253, 248, .92);
+  box-shadow: var(--shadow-soft);
+  padding: 14px 18px 18px;
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.player-panel.blue { border-color: #d7e5ff; background: linear-gradient(160deg, #f6f9ff, #fffdf8 60%); }
+.player-panel.orange { border-color: #ffe2bd; background: linear-gradient(160deg, #fffaf3, #fffdf8 60%); }
+.player-panel.is-current.blue { border-color: #88b0ff; box-shadow: 0 16px 36px rgba(47, 111, 237, .18); }
+.player-panel.is-current.orange { border-color: #ffb45f; box-shadow: 0 16px 36px rgba(239, 138, 37, .18); }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.player-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
+.player-panel.blue .player-dot { background: var(--blue); }
+.player-panel.orange .player-dot { background: var(--orange); }
+.player-dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255, 255, 255, .8); }
+.current-tag { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, #ff9f3a, #f07a1f); }
+.player-panel.blue .current-tag { background: linear-gradient(135deg, #5b96ff, #2f6fed); }
+.panel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.score-pill { font-weight: 800; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+.meta-item { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; }
+.meta-item.warn-text { color: #b25a00; border-color: #ffd39d; background: #fff5e8; }
+.meta-item.bonus-text { color: #7c3fbf; border-color: #e0ccff; background: #f7f0ff; }
+.meta-item.muted-text { color: var(--muted); }
+
+.field { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; align-items: stretch; }
+.area-label { font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--muted); margin: 0 0 6px 3px; }
+.bench-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+/* ── 角色卡 ─────────────────────────────────────────────── */
+.char-card {
+  border-radius: 18px;
+  background: #fffdf9;
+  border: 1px solid #e9dfcf;
+  box-shadow: 0 8px 20px rgba(84, 63, 28, .07);
+}
+.char-card.active {
+  display: flex; gap: 13px; padding: 14px 15px;
+  border-width: 2px;
+  min-height: 158px;
+}
+.player-panel.blue .char-card.active { border-color: #bcd4ff; background: linear-gradient(150deg, #f4f8ff, #fffdf8 70%); }
+.player-panel.orange .char-card.active { border-color: #ffd7ab; background: linear-gradient(150deg, #fff8ef, #fffdf8 70%); }
+.char-avatar {
+  width: 82px; height: 98px; flex: 0 0 82px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 17px;
+  font-size: 48px;
+  background: linear-gradient(160deg, #fff6e7, #f4e8d2);
+  border: 1px solid #ecdfc8;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .55);
+}
+.type-MilkFrog .char-avatar, .type-MilkFrog .bench-avatar { background: linear-gradient(160deg, #e9f9ee, #d3f0dc); }
+.type-MilkMouse .char-avatar, .type-MilkMouse .bench-avatar { background: linear-gradient(160deg, #fff5e0, #ffe7c2); }
+.type-MilkPink .char-avatar, .type-MilkPink .bench-avatar { background: linear-gradient(160deg, #ffeef5, #ffdbe9); }
+.type-MilkEgg .char-avatar, .type-MilkEgg .bench-avatar { background: linear-gradient(160deg, #fffbe2, #fff2b8); }
+.type-SoyMilk .char-avatar, .type-SoyMilk .bench-avatar { background: linear-gradient(160deg, #f1f5ff, #e2ebff); }
+.type-SigmaFrog .char-avatar, .type-SigmaFrog .bench-avatar { background: linear-gradient(160deg, #f4edff, #e6d8ff); }
+.char-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.char-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.char-name { font-size: 18px; font-weight: 900; letter-spacing: .3px; }
+.role-chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #f2ede2; color: #7a6f5f; }
+.chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+.chip.fixed { background: var(--purple-soft); color: #5d3fc0; }
+.chip.good { background: var(--green-soft); color: #1e7a5d; }
+.chip.mini { font-size: 9px; padding: 1px 5px; }
+.bar-row { display: flex; align-items: center; gap: 7px; }
+.bar-label { font-size: 10px; font-weight: 800; color: var(--muted); width: 22px; }
+.bar { flex: 1; height: 9px; border-radius: 999px; background: #efe9dd; overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 999px; transition: width .3s ease; }
+.bar > span.ok { background: linear-gradient(90deg, #45b98f, #2f9e7b); }
+.bar > span.warn { background: linear-gradient(90deg, #f6c343, #e8a51c); }
+.bar > span.danger { background: linear-gradient(90deg, #ef6b6b, #d94a4a); }
+.bar.hp.mini { height: 5px; }
+.bar-val { font-size: 11px; font-weight: 700; color: #5c5142; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.emotion-line { display: flex; align-items: center; gap: 7px; }
+.emotion-pill { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.emotion-pill.low, .emotion-pill.low { background: #e8eeff; color: #3756b8; }
+.emotion-pill.mid { background: #eaf7f1; color: #257a60; }
+.emotion-pill.high { background: #ffe9e3; color: #c54623; }
+.emotion-pill.fixed { background: var(--purple-soft); color: #5d3fc0; }
+.emotion-bar { position: relative; flex: 1; height: 8px; border-radius: 999px; background: linear-gradient(90deg, #dfe8ff 0 30%, #dff3ea 30% 70%, #ffd9cd 70% 100%); overflow: visible; }
+.emo-fill { display: block; height: 100%; border-radius: 999px; opacity: .82; transition: width .3s ease; }
+.emo-fill.low { background: #6f8cf0; }
+.emo-fill.mid { background: #4db393; }
+.emo-fill.high { background: #f0744c; }
+.emo-fill.fixed { background: #a78bfa; }
+.emo-tick { position: absolute; top: -2px; bottom: -2px; width: 1px; background: rgba(255, 255, 255, .85); }
+.stat-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.stat-key { font-weight: 700; }
+.pips { display: inline-flex; gap: 3px; }
+.pip { width: 9px; height: 9px; border-radius: 50%; background: #e9e2d4; display: inline-block; }
+.pip.on { background: radial-gradient(circle at 35% 30%, #ffe08a, #f4b722); box-shadow: 0 0 0 2px rgba(246, 195, 67, .18); }
+.shield-pill { margin-left: auto; font-size: 11px; font-weight: 800; color: #2c6d8c; background: #e8f5fb; border: 1px solid #c7e6f3; border-radius: 999px; padding: 2px 7px; }
+.shield-pill.empty { color: #9b9385; background: #f8f5ef; border-color: #ede6d9; font-weight: 600; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag-row.mini { margin-top: 2px; }
+.tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: #f2ede2; color: #7a6f5f; }
+.tag.muted { background: #f1eee7; color: #8d8475; }
+.tag.warn { background: #fff0df; color: #b25a00; }
+.tag.good { background: var(--green-soft); color: #1e7a5d; }
+.tag.shield { background: #e8f5fb; color: #2c6d8c; }
+
+.char-card.bench { display: flex; gap: 9px; padding: 10px 10px; min-height: 105px; align-items: center; }
+.bench-avatar { width: 46px; height: 56px; flex: 0 0 46px; display: flex; align-items: center; justify-content: center; border-radius: 13px; font-size: 27px; background: linear-gradient(160deg, #fff6e7, #f4e8d2); border: 1px solid #ecdfc8; }
+.bench-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.bench-title { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.bench-name { font-size: 13px; font-weight: 800; }
+.bench-meta { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bench-slot.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.5px dashed #ddd1bc; border-radius: 18px; color: #b3a895; background: rgba(255, 253, 248, .45); min-height: 105px; font-size: 20px; gap: 2px; }
+.bench-slot.empty small { font-size: 10px; }
+
+/* ── 日志 ───────────────────────────────────────────────── */
+.log-panel { margin-top: 14px; background: rgba(255, 253, 248, .86); border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; box-shadow: var(--shadow-soft); }
+.log-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #6a5f4e; margin-bottom: 4px; }
+.log-sub { font-weight: 500; font-size: 10px; color: #a29785; }
+.log-scroll { max-height: 96px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.log-scroll p { margin: 0; font-size: 12px; color: #5c5345; padding: 2px 0; border-bottom: 1px dashed #f0e9dc; }
+.log-scroll p:last-child { border-bottom: none; color: #3d352a; font-weight: 600; }
+.log-empty { color: #a29785 !important; font-weight: 400 !important; }
+
+/* ── 手牌区 ─────────────────────────────────────────────── */
+.hand-dock {
+  margin-top: 14px;
+  background: linear-gradient(160deg, #fffdf8, #fbf6ec);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px 12px;
+  box-shadow: var(--shadow);
+}
+.hand-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.hand-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hand-title { font-size: 16px; font-weight: 900; }
+.hand-note { font-size: 11px; color: var(--muted); }
+.action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.hand-cards { display: flex; gap: 9px; overflow-x: auto; padding: 3px 1px 7px; scrollbar-width: thin; }
+.hand-card {
+  flex: 0 0 auto; width: 168px; min-height: 86px;
+  display: flex; align-items: flex-start; gap: 9px;
+  text-align: left; padding: 10px 11px;
+  background: #fff; border: 1px solid #eadfce; border-radius: 15px;
+  box-shadow: 0 5px 12px rgba(84, 63, 28, .06);
+  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  color: var(--ink);
+}
+.hand-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(84, 63, 28, .12); border-color: #d9c8ad; }
+.hand-card.is-char { border-color: #cfe0ff; background: linear-gradient(160deg, #f7faff, #fffdf9); }
+.hand-card.is-disabled { opacity: .62; filter: grayscale(.25); cursor: not-allowed; }
+.hand-card.is-disabled:hover { transform: none; box-shadow: 0 5px 12px rgba(84, 63, 28, .06); }
+.hand-icon { font-size: 28px; line-height: 1.1; flex: 0 0 auto; }
+.hand-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.hand-name { font-size: 12.5px; font-weight: 800; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hand-sub { font-size: 10px; font-weight: 700; color: #9a8f7d; }
+.hand-desc { font-size: 10px; color: #8b8171; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hand-reason { font-size: 10px; color: #b25a00; font-weight: 700; margin-top: 2px; }
+.empty-hand { padding: 18px 10px; color: var(--muted); font-size: 13px; }
+.action-hints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.hint { font-size: 11px; color: #8b7f6d; background: #f8f4eb; border: 1px solid #eee5d6; padding: 3px 8px; border-radius: 8px; }
+.hint.ok { color: #2e7a63; background: #ecf8f4; border-color: #ccebdf; }
+
+/* ── 弹窗通用 ───────────────────────────────────────────── */
+.modal-root { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal-root.hidden { display: none; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(35, 29, 21, .48); backdrop-filter: blur(5px); }
+.modal-card {
+  position: relative; z-index: 1;
+  width: min(620px, 100%);
+  max-height: min(88vh, 900px);
+  overflow-y: auto;
+  background: #fffdf9;
+  border: 1px solid #efe5d4;
+  border-radius: 26px;
+  box-shadow: 0 30px 80px rgba(30, 22, 10, .30);
+  padding: 26px 26px 22px;
+  animation: modalIn .22s ease-out;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-wide { width: min(900px, 100%); }
+.modal-tall { max-height: min(90vh, 960px); }
+.modal-head { margin-bottom: 14px; }
+.modal-head h2 { margin: 0 0 5px; font-size: 22px; letter-spacing: .2px; }
+.modal-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.modal-text { font-size: 14px; color: var(--ink-soft); margin-bottom: 18px; line-height: 1.7; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+.option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.option-card {
+  display: flex; align-items: flex-start; text-align: left; gap: 11px;
+  background: #fff; border: 1px solid #eadfce; border-radius: 15px;
+  padding: 12px 13px; cursor: pointer; color: var(--ink);
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+  width: 100%;
+}
+.option-card:hover:not(.is-disabled) { transform: translateY(-2px); box-shadow: 0 9px 18px rgba(84, 63, 28, .10); border-color: #d8c7aa; }
+.option-card.is-disabled { opacity: .55; cursor: not-allowed; background: #faf7f1; }
+.option-card.is-selected { border-color: #f0a13d; background: #fff8ee; box-shadow: 0 0 0 2px rgba(240, 161, 61, .22); }
+.option-icon { font-size: 29px; line-height: 1.15; flex: 0 0 auto; }
+.option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.option-label { font-size: 13.5px; font-weight: 800; line-height: 1.35; }
+.option-sub { font-size: 11px; color: var(--muted); line-height: 1.45; }
+.option-reason { font-size: 10.5px; color: #b25a00; font-weight: 700; margin-top: 2px; }
+.option-card.hand-option { align-items: center; }
+.hand-option .option-sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.select-count { margin-left: 8px; font-weight: 800; color: #b25a00; white-space: nowrap; }
+.pick-root .option-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.handover-root .modal-card { width: min(540px, 100%); background: transparent; border: none; box-shadow: none; padding: 0; }
+.handover-root .modal-backdrop { background: rgba(28, 24, 18, .72); backdrop-filter: blur(10px); }
+.handover { border-radius: 28px; padding: 38px 32px 34px; text-align: center; color: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .30); animation: modalIn .22s ease-out; }
+.handover.blue { background: linear-gradient(150deg, #2f6fed, #163c96); }
+.handover.orange { background: linear-gradient(150deg, #f29632, #c85f08); }
+.handover-icon { font-size: 54px; margin-bottom: 8px; }
+.handover-kicker { font-size: 12px; font-weight: 800; letter-spacing: 2px; opacity: .78; margin-bottom: 4px; }
+.handover h2 { font-size: 40px; margin: 0 0 8px; letter-spacing: 2px; }
+.handover p { font-size: 14px; opacity: .88; margin-bottom: 24px; }
+.handover .btn { background: #fff; color: var(--ink); padding: 14px 30px; font-size: 17px; }
+
+/* ── 结果 / 规则 / 战绩弹窗 ─────────────────────────────── */
+.result-modal { text-align: center; padding: 6px 6px 2px; }
+.result-icon { font-size: 62px; margin-bottom: 4px; }
+.result-modal h2 { font-size: 32px; margin: 0 0 8px; }
+.result-modal.blue h2 { color: var(--blue-deep); }
+.result-modal.orange h2 { color: var(--orange-deep); }
+.result-score { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; background: #fbf7ef; border: 1px solid var(--line); border-radius: 999px; padding: 7px 18px; margin-bottom: 18px; }
+.score-blue { color: var(--blue-deep); }
+.score-orange { color: var(--orange-deep); }
+.colon { color: var(--muted); }
+.result-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 16px; }
+.result-summary div { background: #fbf7ef; border: 1px solid #f0e7d8; border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; gap: 2px; }
+.result-summary b { font-size: 20px; color: var(--ink); }
+.result-summary span { font-size: 10.5px; color: var(--muted); }
+.new-ach { background: #fff8ea; border: 1px solid #ffe0b3; border-radius: 16px; padding: 12px 14px; margin: 10px 0 4px; text-align: left; }
+.new-ach h3 { margin: 0 0 7px; font-size: 14px; color: #a75e08; }
+.new-ach-item { display: flex; gap: 8px; align-items: baseline; font-size: 12px; padding: 3px 0; }
+.new-ach-item b { color: #8a4c06; white-space: nowrap; }
+.new-ach-item span { color: #7d6e59; }
+.result-muted { font-size: 12px; margin: 10px 0; }
+.result-modal .modal-actions { justify-content: center; }
+
+.rules-body { font-size: 13px; color: var(--ink-soft); }
+.rules-body h3 { font-size: 15px; margin: 16px 0 6px; color: var(--ink); }
+.rules-body p { margin: 0 0 8px; line-height: 1.7; }
+.rules-body ol { margin: 0 0 8px; padding-left: 20px; }
+.rules-body li { margin-bottom: 4px; line-height: 1.65; }
+.rules-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 10px; }
+.rules-table th, .rules-table td { border: 1px solid #eee4d4; padding: 6px 8px; text-align: left; vertical-align: top; }
+.rules-table th { background: #fbf6ec; font-size: 11px; color: #6f6453; white-space: nowrap; }
+.rules-table td:first-child { white-space: nowrap; font-weight: 700; }
+
+/* ── 战绩页 ─────────────────────────────────────────────── */
+.stats-shell { max-width: 1180px; margin: 0 auto; padding: 26px 22px 48px; }
+.stats-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.stats-title { display: flex; align-items: center; gap: 8px; }
+.stats-title span { font-size: 28px; }
+.stats-title h1 { margin: 0; font-size: 24px; }
+.stats-content { display: flex; flex-direction: column; gap: 18px; }
+.stats-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat-card { background: #fffdf9; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 2px; }
+.stat-card b { font-size: 24px; letter-spacing: .3px; }
+.stat-card span { font-size: 11.5px; color: var(--muted); }
+.stats-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.stats-panel { background: #fffdf9; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; box-shadow: var(--shadow-soft); }
+.stats-panel h3 { font-size: 14px; margin: 0 0 8px; }
+.mini-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed #f1e9dc; font-size: 12px; }
+.mini-row:last-child { border-bottom: none; }
+.mini-icon { font-size: 19px; width: 26px; text-align: center; }
+.mini-name { font-weight: 700; min-width: 0; flex: 1; }
+.mini-num { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+.ach-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 2px; }
+.ach-head h3 { margin: 0; font-size: 17px; }
+.ach-total { font-size: 12px; color: var(--muted); font-weight: 700; }
+.ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.ach-card { background: #fffdf9; border: 1px solid var(--line); border-radius: 16px; padding: 12px 13px; opacity: .86; }
+.ach-card.unlocked { background: linear-gradient(150deg, #fff8e9, #fffdf9); border-color: #ffdcab; box-shadow: 0 8px 18px rgba(239, 138, 37, .12); opacity: 1; }
+.ach-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.ach-mark { color: #c7bba6; font-size: 16px; }
+.ach-card.unlocked .ach-mark { color: #e8982c; }
+.ach-name { font-size: 13.5px; font-weight: 800; }
+.ach-desc { font-size: 11px; color: var(--muted); margin: 0 0 8px; line-height: 1.5; min-height: 33px; }
+.ach-progress { display: flex; align-items: center; gap: 7px; }
+.ach-bar { flex: 1; height: 6px; border-radius: 999px; background: #efe8db; overflow: hidden; }
+.ach-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f9c25c, #ee8b24); }
+.ach-count { font-size: 10px; font-weight: 800; color: #8b7d69; white-space: nowrap; }
+.ach-card.unlocked .ach-count { color: #b06508; }
+.local-note { font-size: 11px; color: #988d7c; margin: 2px 0 0; line-height: 1.65; }
+.stats-modal-body { max-height: 62vh; overflow-y: auto; padding-right: 4px; margin-bottom: 4px; }
+.stats-modal-body .stats-summary { grid-template-columns: repeat(4, 1fr); }
+.stats-modal-body .ach-grid { grid-template-columns: repeat(3, 1fr); }
+
+/* ── Toast ──────────────────────────────────────────────── */
+.toast-root { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px); z-index: 200; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+.toast-root.show { opacity: 1; transform: translate(-50%, 0); }
+.toast { padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #fff; box-shadow: 0 12px 26px rgba(0, 0, 0, .20); background: #3d362c; max-width: 86vw; text-align: center; }
+.toast.success { background: linear-gradient(135deg, #2f9e7b, #1e7a5d); }
+.toast.warn { background: linear-gradient(135deg, #ef8a25, #cc6408); }
+.toast.error { background: linear-gradient(135deg, #d94a4a, #b33434); }
+
+/* ── 响应式 ─────────────────────────────────────────────── */
+@media (max-width: 1040px) {
+  .field { grid-template-columns: 1fr; }
+  .bench-grid { gap: 8px; }
+  .hero { grid-template-columns: 1fr; padding: 34px 28px 30px; }
+  .hero-deco { height: 190px; order: -1; }
+  .float-card { width: 76px; height: 96px; font-size: 34px; border-radius: 16px; }
+  .home-features { grid-template-columns: repeat(2, 1fr); }
+  .stats-summary { grid-template-columns: repeat(4, 1fr); }
+  .stats-modal-body .ach-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .game-shell { padding: 10px 10px 30px; }
+  .home-shell { padding: 22px 14px 34px; }
+  .hero { padding: 26px 20px 24px; border-radius: 24px; }
+  .hero h1 { font-size: 38px; }
+  .hero-actions .btn.big { width: 100%; }
+  .hero-deco { height: 150px; }
+  .float-card { width: 62px; height: 78px; font-size: 28px; }
+  .home-features { grid-template-columns: 1fr; }
+  .game-topbar { position: static; padding: 6px 2px 10px; }
+  .top-actions { width: 100%; }
+  .top-actions .btn { flex: 1; }
+  .player-panel { padding: 11px 10px 13px; }
+  .panel-meta { font-size: 11px; gap: 5px; }
+  .char-card.active { padding: 11px; gap: 10px; }
+  .char-avatar { width: 66px; height: 80px; flex-basis: 66px; font-size: 38px; }
+  .char-name { font-size: 16px; }
+  .bench-grid { grid-template-columns: 1fr; }
+  .bench-slot.empty { display: none; }
+  .char-card.bench { min-height: 84px; }
+  .hand-dock { padding: 12px 10px 10px; }
+  .hand-head { align-items: flex-start; }
+  .action-buttons { width: 100%; }
+  .action-buttons .btn { flex: 1; padding: 9px 8px; font-size: 13px; }
+  .hand-card { width: 152px; }
+  .option-grid, .pick-root .option-grid { grid-template-columns: 1fr; }
+  .stats-shell { padding: 16px 12px 34px; }
+  .stats-summary { grid-template-columns: repeat(2, 1fr); }
+  .stats-panels { grid-template-columns: 1fr; }
+  .ach-grid, .stats-modal-body .ach-grid { grid-template-columns: 1fr; }
+  .stats-modal-body .stats-summary { grid-template-columns: repeat(2, 1fr); }
+  .result-summary { grid-template-columns: repeat(2, 1fr); }
+  .modal-card { padding: 20px 16px 16px; border-radius: 22px; }
+  .handover { padding: 28px 18px 24px; }
+  .handover h2 { font-size: 32px; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app">
+    <section id="screen-home" class="screen"></section>
+    <section id="screen-game" class="screen hidden"></section>
+    <section id="screen-stats" class="screen hidden"></section>
+    <div id="modal-root" class="modal-root hidden"></div>
+    <div id="toast-root" class="toast-root"></div>
+  </div>
+  <script>
+/* ============================================================
+ * 奶家人情绪羁绊卡牌对战 · Web 规则引擎
+ * 纯数据 + 纯函数，不依赖 DOM；浏览器和 Node 都可以运行。
+ * 规则按 C++ v1.4 + 成就统计模块移植。
+ * ============================================================ */
+(function (global) {
+  'use strict';
+
+  // ── 角色 / 道具数据 ────────────────────────────────────────
+  const CHARACTERS = {
+    MilkFrog: {
+      name: '奶蛙', icon: '🐸', hp: 90, emotion: 50, basic: 25, ultCost: 2, fixed: false,
+      passive: '每次普攻后情绪 +10；亢奋状态放大招后自身受 10 点伤害。'
+    },
+    MilkMouse: {
+      name: '奶鼠', icon: '🐭', hp: 70, emotion: 55, basic: 20, ultCost: 2, fixed: false,
+      passive: '受到攻击并掉血后情绪 -15；情绪 ≤30 时可与后备交换，每张牌每局一次。'
+    },
+    MilkPink: {
+      name: '奶粉', icon: '🍼', hp: 80, emotion: 60, basic: 20, ultCost: 2, fixed: true,
+      passive: '在后备时，己方回合开始使主战情绪向 60 靠近最多 10 点；情绪固定。'
+    },
+    MilkEgg: {
+      name: '奶蛋', icon: '🥚', hp: 85, emotion: 50, basic: 20, ultCost: 2, fixed: false,
+      passive: '每张牌首次成为主战时获得 15 点护盾。'
+    },
+    SoyMilk: {
+      name: '豆奶', icon: '🥛', hp: 75, emotion: 50, basic: 20, ultCost: 2, fixed: false,
+      passive: '主战时，对手打出本回合第 2 张道具，自身情绪 +15。'
+    },
+    SigmaFrog: {
+      name: '西格玛奶蛙', icon: '👑', hp: 110, emotion: 50, basic: 30, ultCost: 3, fixed: true,
+      passive: '奶蛙的觉醒形态；情绪固定 50，觉醒当回合不能使用大招。'
+    }
+  };
+
+  const CHAR_ORDER = ['MilkFrog', 'MilkMouse', 'MilkPink', 'MilkEgg', 'SoyMilk', 'SigmaFrog'];
+  const BASE_CHARS = ['MilkFrog', 'MilkMouse', 'MilkPink', 'MilkEgg', 'SoyMilk'];
+
+  const ITEMS = {
+    MilkTea: {
+      name: '奶茶一口，快乐上头', short: '奶茶一口', icon: '🥤', count: 4,
+      desc: '己方一名角色情绪 +25。固定情绪角色忽略变化，但道具仍正常消耗。'
+    },
+    MilkPoop: {
+      name: '谁踩到奶屎了', short: '奶屎', icon: '💩', count: 4,
+      desc: '敌方一名角色情绪 -20。固定情绪角色忽略变化，但道具仍正常消耗。'
+    },
+    DrawTwo: {
+      name: '再摸两条', short: '再摸两条', icon: '🃏', count: 2,
+      desc: '抽 2 张道具；牌库空时把弃牌堆道具洗回继续抽，仍不够则少抽，不判负。'
+    },
+    Hug: {
+      name: '来，抱一会儿', short: '抱一会儿', icon: '🤗', count: 4,
+      desc: '己方一名角色回复 10 HP，情绪向 60 靠近最多 15。'
+    },
+    CannotUltimate: {
+      name: '这集笑不出来', short: '笑不出来', icon: '😶', count: 1,
+      desc: '只能对低落的敌方主战使用；该角色下个回合不能使用大招。'
+    },
+    AttackBonus: {
+      name: '彻底没绷住', short: '没绷住', icon: '😤', count: 4,
+      desc: '本回合下一次对敌方主战的攻击伤害 +10（普攻和大招都生效）。'
+    },
+    Reorganize: {
+      name: '抱歉，我重新组织一下', short: '重新组织', icon: '🔁', count: 2,
+      desc: '双方各选至多 2 张道具手牌洗回牌库，再抽回等量；角色牌不能洗回。'
+    },
+    SwitchMain: {
+      name: '家人替我一下', short: '换一下', icon: '🔄', count: 3,
+      desc: '己方主战与指定存活后备交换；不能主动换成与对方主战同名的角色。'
+    }
+  };
+
+  const ITEM_ORDER = ['MilkTea', 'MilkPoop', 'DrawTwo', 'Hug', 'CannotUltimate', 'AttackBonus', 'Reorganize', 'SwitchMain'];
+
+  const EMOTION = { min: 0, max: 100, lowMax: 30, elatedMin: 71, shift: 10, penalty: 15 };
+  const MAX_ENERGY = 3;
+  const WIN_SCORE = 3;
+
+  // ── 基础工具 ──────────────────────────────────────────────
+  function deepClone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function pushLog(state, message) {
+    if (!state || !message) return;
+    if (!Array.isArray(state.logs)) state.logs = [];
+    state.logs.push(message);
+    if (state.logs.length > 300) state.logs.splice(0, state.logs.length - 300);
+  }
+
+  function shuffle(array, rng) {
+    const rand = rng || Math.random;
+    for (let i = array.length - 1; i > 0; --i) {
+      const j = Math.floor(rand() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function ok(message, amount) {
+    return { success: true, message: message || '', amount: amount || 0, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  function fail(message) {
+    return { success: false, message: message || '', amount: 0, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  function charName(type) { return CHARACTERS[type] ? CHARACTERS[type].name : '未知角色'; }
+  function getItemName(type) { return ITEMS[type] ? ITEMS[type].name : '未知道具'; }
+  function getItemShort(type) { return ITEMS[type] ? ITEMS[type].short : '未知道具'; }
+  function isAlive(c) { return !!c && c.hp > 0; }
+  function hasFixedEmotion(type) { return type === 'MilkPink' || type === 'SigmaFrog'; }
+  function basicAttackDamage(type) { return CHARACTERS[type].basic; }
+  function ultimateEnergyCost(type) { return CHARACTERS[type].ultCost; }
+
+  function nextOwnTurn(state, playerIndex) {
+    return state.turnNumber + (playerIndex === state.currentPlayerIndex ? 2 : 1);
+  }
+
+  function findTarget(player, index) {
+    if (index === 0) return player.active;
+    if (index > 0 && index <= player.bench.length) return player.bench[index - 1];
+    return null;
+  }
+
+  // ── 创建初始数据 ──────────────────────────────────────────
+  function createCharacter(type) {
+    const d = CHARACTERS[type];
+    if (!d) throw new Error('未知角色类型：' + type);
+    return {
+      type: type,
+      hp: d.hp,
+      maxHp: d.hp,
+      emotion: d.emotion,
+      energy: 0,
+      shield: 0,
+      shieldExpiresAtTurn: -1,
+      basicAttackUnlocked: false,
+      retreatUsed: false,
+      firstMainShieldUsed: false,
+      ultimateUsed: false,
+      evolved: false,
+      attackedAtLeastOnce: false,
+      ultimateLockedThisTurn: false,
+      ultimateBlockedNextTurn: false
+    };
+  }
+
+  function createPlayer(name) {
+    return {
+      name: name,
+      active: null,
+      bench: [],
+      deck: [],
+      hand: [],
+      discardPile: [],
+      score: 0,
+      itemsUsedThisTurn: 0,
+      itemTypesUsedThisTurn: [],
+      attackBonusPending: false,
+      itemsAllowedNextTurn: 2,
+      healUltimateUsedThisGame: false,
+      sigmaEvolutionUsedThisGame: false
+    };
+  }
+
+  function makeItemCard(itemType, instanceId) {
+    return { category: 'Item', characterType: 'MilkFrog', itemType: itemType, instanceId: instanceId };
+  }
+
+  function makeCharacterCard(characterType, instanceId) {
+    return { category: 'Character', characterType: characterType, itemType: 'MilkTea', instanceId: instanceId };
+  }
+
+  function createRandomDeck(idRef, rng) {
+    const deck = [];
+    for (const itemType of ITEM_ORDER) {
+      for (let copy = 0; copy < ITEMS[itemType].count; ++copy) {
+        deck.push(makeItemCard(itemType, idRef.value++));
+      }
+    }
+    return deck;
+  }
+
+  function shuffleDeck(deck, rng) {
+    shuffle(deck, rng);
+    return deck;
+  }
+
+  function createNewGame(rng) {
+    const rand = rng || Math.random;
+    const state = {
+      players: [createPlayer('憋笑派'), createPlayer('大笑派')],
+      currentPlayerIndex: 0,
+      turnNumber: 1,
+      firstPlayerIndex: 0,
+      firstTurn: true,
+      phase: 'Setup',
+      result: 'Ongoing',
+      mainActionUsedThisTurn: false,
+      logs: []
+    };
+    state.firstPlayerIndex = Math.floor(rand() * 2);
+    state.currentPlayerIndex = state.firstPlayerIndex;
+    const idRef = { value: 1 };
+    for (const player of state.players) {
+      player.deck = createRandomDeck(idRef, rand);
+      shuffleDeck(player.deck, rand);
+    }
+    placeOpeningCharacters(state, idRef, rand);
+    dealOpeningHands(state, rand);
+    return state;
+  }
+
+  function dealOpeningHands(state, rng) {
+    for (let i = 0; i < 2; ++i) {
+      drawCards(state, i, 4, rng || Math.random);
+    }
+  }
+
+  function placeOpeningCharacters(state, idRef, rng) {
+    const rand = rng || Math.random;
+    for (let index = 0; index < 2; ++index) {
+      const player = state.players[index];
+      let roles = BASE_CHARS.slice();
+      shuffle(roles, rand);
+      // 第二名玩家的主战不能与第一名玩家同名；直接交换前两位即可，
+      // 效果等价于拒绝采样，同时避免随机源异常时死循环。
+      if (index === 1 && roles[0] === state.players[0].active.type) {
+        [roles[0], roles[1]] = [roles[1], roles[0]];
+      }
+      player.active = createCharacter(roles[0]);
+      player.bench.push(createCharacter(roles[1]));
+      for (let i = 2; i < 5; ++i) {
+        player.hand.push(makeCharacterCard(roles[i], idRef.value++));
+      }
+      // 首发硬壳覆盖第一轮交锋，在该玩家第二个回合开始时到期。
+      onBecameMain(state, index, index === state.firstPlayerIndex ? 3 : 4);
+    }
+  }
+
+  // ── 抽牌 / 牌库循环 ────────────────────────────────────────
+  function drawCards(state, playerIndex, count, rng) {
+    const rand = rng || Math.random;
+    if (playerIndex < 0 || playerIndex >= state.players.length) return fail('玩家编号无效。');
+    if (count <= 0) return fail('抽牌张数必须大于零。');
+    if (state.result !== 'Ongoing') return fail('对局已经结束。');
+
+    const player = state.players[playerIndex];
+    let drawn = 0;
+    let recycled = false;
+    for (; drawn < count; ++drawn) {
+      if (player.deck.length === 0) {
+        for (let i = 0; i < player.discardPile.length;) {
+          if (player.discardPile[i].category === 'Item') {
+            player.deck.push(player.discardPile[i]);
+            player.discardPile.splice(i, 1);
+          } else {
+            ++i;
+          }
+        }
+        if (player.deck.length === 0) break;
+        shuffleDeck(player.deck, rand);
+        recycled = true;
+      }
+      player.hand.push(player.deck.pop());
+    }
+    let message = player.name + ' 抽取了 ' + drawn + ' 张道具牌。';
+    if (recycled) message += ' 弃牌堆道具已洗回牌库。';
+    if (drawn < count) message += ' 暂无更多道具可抽，对局继续。';
+    pushLog(state, message);
+    return { success: true, message: message, amount: drawn, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  // ── 情绪 ──────────────────────────────────────────────────
+  function clampEmotion(value) {
+    return Math.max(EMOTION.min, Math.min(EMOTION.max, value));
+  }
+
+  function emotionAttackModifierForSnapshot(emotionSnapshot, fixedEmotion) {
+    if (fixedEmotion) return 0;
+    if (emotionSnapshot <= EMOTION.lowMax) return -EMOTION.shift;
+    if (emotionSnapshot >= EMOTION.elatedMin) return EMOTION.shift;
+    return 0;
+  }
+
+  function emotionAttackModifier(attacker) {
+    return emotionAttackModifierForSnapshot(attacker.emotion, hasFixedEmotion(attacker.type));
+  }
+
+  function adjustEmotion(target, amount) {
+    if (hasFixedEmotion(target.type)) {
+      return fail(charName(target.type) + ' 情绪固定，忽略情绪变化。');
+    }
+    if (amount === 0) return ok('情绪无变化。', 0);
+    const before = target.emotion;
+    target.emotion = clampEmotion(before + amount);
+    const delta = target.emotion - before;
+    const name = charName(target.type);
+    if (delta > 0) return ok(name + ' 情绪 +' + delta + '（' + target.emotion + '）。', delta);
+    if (delta < 0) return ok(name + ' 情绪 ' + delta + '（' + target.emotion + '）。', delta);
+    return ok(name + ' 情绪已到界限，无变化。', 0);
+  }
+
+  function moveEmotionToward(target, goal, step) {
+    if (hasFixedEmotion(target.type)) return 0;
+    const before = target.emotion;
+    if (before < goal) target.emotion = Math.min(goal, before + step);
+    else if (before > goal) target.emotion = Math.max(goal, before - step);
+    return target.emotion - before;
+  }
+
+  // ── 治疗 / 伤害 / 护盾 / 元气 ─────────────────────────────
+  function healCharacter(target, amount) {
+    if (amount <= 0) return fail('治疗数值无效。');
+    if (!isAlive(target)) return fail(charName(target.type) + ' 已倒下，无法治疗。');
+    const actual = Math.min(amount, Math.max(0, target.maxHp - target.hp));
+    target.hp += actual;
+    if (actual === 0) return ok(charName(target.type) + ' 已是满 HP，没有回复。', 0);
+    return ok(charName(target.type) + ' 回复 ' + actual + ' HP。', actual);
+  }
+
+  function applyDamage(target, amount) {
+    if (amount < 0) return fail('伤害数值不能为负数。');
+    if (amount === 0) return ok('没有造成伤害。', 0);
+    let remaining = amount;
+    let absorbed = 0;
+    if (target.shield > 0) {
+      absorbed = Math.min(target.shield, remaining);
+      target.shield -= absorbed;
+      remaining -= absorbed;
+    }
+    const hpLost = Math.min(remaining, Math.max(0, target.hp));
+    target.hp = Math.max(0, target.hp - hpLost);
+    const name = charName(target.type);
+    let message = name + ' 受到 ' + amount + ' 点伤害';
+    if (absorbed > 0) message += '，护盾吸收 ' + absorbed + ' 点';
+    message += '，实际损失 ' + hpLost + ' HP。';
+    if (target.hp === 0) message += '（倒下）';
+    return { success: true, message: message, amount: hpLost, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  function gainShield(target, amount, expiresAtTurn) {
+    if (amount <= 0) return fail('护盾数值无效。');
+    if (!isAlive(target)) return fail(charName(target.type) + ' 已倒下。');
+    if (amount <= target.shield) return ok(charName(target.type) + ' 已有更高护盾，保持不变。', 0);
+    target.shield = amount;
+    target.shieldExpiresAtTurn = expiresAtTurn;
+    return ok(charName(target.type) + ' 获得 ' + amount + ' 点护盾。', amount);
+  }
+
+  function gainEnergy(target, amount) {
+    if (amount <= 0) return fail('元气数值无效。');
+    const actual = Math.min(amount, Math.max(0, MAX_ENERGY - target.energy));
+    target.energy += actual;
+    if (actual > 0) target.basicAttackUnlocked = true;
+    if (actual === 0) return ok(charName(target.type) + ' 元气已满。', 0);
+    return ok(charName(target.type) + ' 获得 ' + actual + ' 点元气（' + target.energy + '/' + MAX_ENERGY + '）。', actual);
+  }
+
+  function hasEnergy(target, cost) { return cost >= 0 && target.energy >= cost; }
+
+  function spendEnergy(target, cost) {
+    if (cost < 0) return fail('元气成本无效。');
+    if (target.energy < cost) return fail(charName(target.type) + ' 元气不足（需要 ' + cost + ' 点，当前 ' + target.energy + ' 点）。');
+    target.energy -= cost;
+    return ok(charName(target.type) + ' 消耗 ' + cost + ' 点元气。', cost);
+  }
+
+  function loseHpDirectly(target, amount) {
+    if (amount <= 0) return fail('自伤数值无效。');
+    const actual = Math.min(amount, Math.max(0, target.hp));
+    target.hp = Math.max(0, target.hp - actual);
+    return ok(charName(target.type) + ' 受到 ' + actual + ' 点伤害。', actual);
+  }
+
+  function payForUltimate(self, requiredType) {
+    if (self.type !== requiredType) return fail('当前角色无法使用这个技能。');
+    if (!isAlive(self)) return fail('角色已倒下，无法使用大招。');
+    if (self.ultimateBlockedNextTurn || self.ultimateLockedThisTurn) return fail('该角色本回合无法使用大招。');
+    return spendEnergy(self, ultimateEnergyCost(self.type));
+  }
+
+  // ── 攻击结算 ──────────────────────────────────────────────
+  function attackEnemyMain(attacker, attackerOwner, enemyMain, baseDamage) {
+    if (!isAlive(attacker)) return fail(charName(attacker.type) + ' 已倒下，无法攻击。');
+    if (!isAlive(enemyMain)) return fail('目标已倒下，无法攻击。');
+
+    const emotionSnapshot = attacker.emotion;
+    const fixed = hasFixedEmotion(attacker.type);
+    let total = baseDamage + emotionAttackModifierForSnapshot(emotionSnapshot, fixed);
+    if (attackerOwner.attackBonusPending) {
+      total += EMOTION.shift;
+      attackerOwner.attackBonusPending = false;
+    }
+    total = Math.max(0, total);
+
+    const r = applyDamage(enemyMain, total);
+    if (r.success) {
+      attacker.attackedAtLeastOnce = true;
+      r.message = charName(attacker.type) + ' 攻击 ' + charName(enemyMain.type) + '，' + r.message;
+      if (enemyMain.type === 'MilkMouse' && isAlive(enemyMain) && r.amount > 0) {
+        r.message += ' ' + adjustEmotion(enemyMain, -15).message;
+      }
+    }
+    if (!fixed && emotionSnapshot >= EMOTION.elatedMin) {
+      const penalty = adjustEmotion(attacker, -EMOTION.penalty);
+      if (penalty.success) r.message += ' ' + penalty.message;
+    }
+    return r;
+  }
+
+  function attackEnemyBench(target, fixedDamage) {
+    if (!isAlive(target)) return fail('目标已倒下，无法攻击。');
+    const r = applyDamage(target, fixedDamage);
+    if (r.success) r.message = '对后备 ' + charName(target.type) + '，' + r.message;
+    return r;
+  }
+
+  function performBasicAttackRules(attacker, attackerOwner, enemyMain) {
+    if (!isAlive(attacker)) return fail(charName(attacker.type) + ' 已倒下，无法攻击。');
+    if (!attacker.basicAttackUnlocked) return fail('主战角色首次获得元气后才能使用普攻。');
+
+    const emotionSnapshot = attacker.emotion;
+    const baseDamage = basicAttackDamage(attacker.type);
+    const r = attackEnemyMain(attacker, attackerOwner, enemyMain, baseDamage);
+    if (!r.success) return r;
+
+    if (attacker.type === 'MilkFrog') {
+      const up = adjustEmotion(attacker, EMOTION.shift);
+      if (up.success) r.message += ' 憋不住了：' + up.message;
+    }
+    if (attacker.type === 'SoyMilk' && emotionSnapshot >= EMOTION.elatedMin) {
+      r.requiresHandDiscard = true;
+      r.message += ' 豆奶亢奋：对手需把一张道具放回牌库底，没有道具则跳过。';
+    }
+    return r;
+  }
+
+  function performBasicAttack(state, ownerIndex) {
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const r = performBasicAttackRules(owner.active, owner, enemy.active);
+    pushLog(state, r.message);
+    return r;
+  }
+
+  function canBasicAttack(state, ownerIndex) {
+    if (!state || state.result !== 'Ongoing' || state.phase !== 'Action') return { ok: false, reason: '当前阶段无法攻击' };
+    if (state.firstTurn) return { ok: false, reason: '先手首回合跳过攻击' };
+    if (state.mainActionUsedThisTurn) return { ok: false, reason: '本回合主战已经行动过' };
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    if (!isAlive(owner.active)) return { ok: false, reason: '主战已倒下' };
+    if (!isAlive(enemy.active)) return { ok: false, reason: '对方主战已倒下' };
+    if (!owner.active.basicAttackUnlocked) return { ok: false, reason: '主战首次获得元气后才能普攻' };
+    return { ok: true, reason: '' };
+  }
+
+  // ── 六个大招 ──────────────────────────────────────────────
+  function milkFrogUltimate(state, ownerIndex) {
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const self = owner.active;
+    const enemyMain = enemy.active;
+    if (!isAlive(enemyMain)) return fail('目标已倒下，无法攻击。');
+    const emotionSnapshot = self.emotion;
+    const pay = payForUltimate(self, 'MilkFrog');
+    if (!pay.success) return pay;
+
+    const r = attackEnemyMain(self, owner, enemyMain, 45);
+    if (!r.success) return r;
+    const up = adjustEmotion(enemyMain, 15);
+    if (up.success) r.message += ' ' + up.message;
+    if (emotionSnapshot >= EMOTION.elatedMin) {
+      const hurt = loseHpDirectly(self, 10);
+      if (hurt.success) r.message += ' 亢奋反噬：' + hurt.message;
+    }
+    return r;
+  }
+
+  function milkMouseUltimate(state, ownerIndex, enemyBenchIndex) {
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const self = owner.active;
+    const enemyMain = enemy.active;
+    if (!isAlive(enemyMain)) return fail('目标已倒下，无法攻击。');
+    let benchTarget = null;
+    if (enemyBenchIndex !== null && enemyBenchIndex !== undefined && enemyBenchIndex >= 0) {
+      if (enemyBenchIndex >= enemy.bench.length) return fail('攻击目标无效。');
+      benchTarget = enemy.bench[enemyBenchIndex];
+      if (!isAlive(benchTarget) || benchTarget === enemyMain || benchTarget === self) return fail('攻击目标无效。');
+    }
+    const pay = payForUltimate(self, 'MilkMouse');
+    if (!pay.success) return pay;
+
+    const r = attackEnemyMain(self, owner, enemyMain, 25);
+    if (!r.success) return r;
+    if (benchTarget) {
+      const bench = attackEnemyBench(benchTarget, 15);
+      if (bench.success) r.message += ' ' + bench.message;
+    }
+    return r;
+  }
+
+  function milkPinkUltimate(state, ownerIndex, firstIndex, secondIndex) {
+    const owner = state.players[ownerIndex];
+    const self = owner.active;
+    if (owner.healUltimateUsedThisGame) return fail('奶粉大招每方每局限用一次。');
+    const first = findTarget(owner, firstIndex);
+    const second = secondIndex === null || secondIndex === undefined ? null : findTarget(owner, secondIndex);
+    const valid = (c) => c !== null && isAlive(c);
+    if (!valid(first) || (second !== null && (!valid(second) || first === second))) {
+      return fail('请选择一至两名不同的存活己方角色。');
+    }
+    const pay = payForUltimate(self, 'MilkPink');
+    if (!pay.success) return pay;
+
+    owner.healUltimateUsedThisGame = true;
+    let message = '抱抱回血：';
+    let total = 0;
+    for (const target of [first, second]) {
+      if (!target) continue;
+      const healed = healCharacter(target, 20);
+      if (healed.success) {
+        message += ' ' + healed.message;
+        total += healed.amount;
+      }
+    }
+    return { success: true, message: message, amount: total, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  function milkEggUltimate(state, ownerIndex) {
+    const owner = state.players[ownerIndex];
+    const self = owner.active;
+    const pay = payForUltimate(self, 'MilkEgg');
+    if (!pay.success) return pay;
+    const r = gainShield(self, 30, nextOwnTurn(state, ownerIndex));
+    if (r.success) r.message = '加固蛋壳：' + r.message;
+    return r;
+  }
+
+  function soyMilkUltimate(state, ownerIndex) {
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const self = owner.active;
+    const enemyMain = enemy.active;
+    if (!isAlive(enemyMain)) return fail('目标已倒下，无法攻击。');
+    const pay = payForUltimate(self, 'SoyMilk');
+    if (!pay.success) return pay;
+    const r = attackEnemyMain(self, owner, enemyMain, 30);
+    if (!r.success) return r;
+    enemy.itemsAllowedNextTurn = 1;
+    r.message += ' 对手下个回合最多使用 1 张道具。';
+    return r;
+  }
+
+  function sigmaFrogUltimate(state, ownerIndex) {
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const self = owner.active;
+    const enemyMain = enemy.active;
+    if (!isAlive(enemyMain)) return fail('目标已倒下，无法攻击。');
+    const pay = payForUltimate(self, 'SigmaFrog');
+    if (!pay.success) return pay;
+    const r = attackEnemyMain(self, owner, enemyMain, 65);
+    if (r.success) r.message = '捧腹大笑：' + r.message;
+    return r;
+  }
+
+  function canUseUltimate(state, ownerIndex) {
+    if (!state || state.result !== 'Ongoing' || state.phase !== 'Action') return { ok: false, reason: '当前阶段无法行动' };
+    if (state.firstTurn) return { ok: false, reason: '先手首回合跳过攻击' };
+    if (state.mainActionUsedThisTurn) return { ok: false, reason: '本回合主战已经行动过' };
+    const owner = state.players[ownerIndex];
+    const enemy = state.players[1 - ownerIndex];
+    const self = owner.active;
+    if (!isAlive(self)) return { ok: false, reason: '主战已倒下' };
+    if (!isAlive(enemy.active)) return { ok: false, reason: '对方主战已倒下' };
+    if (self.ultimateLockedThisTurn || self.ultimateBlockedNextTurn) return { ok: false, reason: '主战本回合无法使用大招' };
+    if (self.type === 'MilkPink' && owner.healUltimateUsedThisGame) return { ok: false, reason: '奶粉大招每方每局限用一次' };
+    const cost = ultimateEnergyCost(self.type);
+    if (self.energy < cost) return { ok: false, reason: '元气不足（需要 ' + cost + ' 点）' };
+    return { ok: true, reason: '' };
+  }
+
+  function performUltimate(state, ownerIndex, choice) {
+    const opt = choice || {};
+    const owner = state.players[ownerIndex];
+    const self = owner.active;
+    if (self.ultimateLockedThisTurn || self.ultimateBlockedNextTurn) return fail('主战本回合无法使用大招。');
+    if (!hasEnergy(self, ultimateEnergyCost(self.type))) return fail('主战元气不足。');
+    let r;
+    switch (self.type) {
+      case 'MilkFrog':
+        r = milkFrogUltimate(state, ownerIndex);
+        break;
+      case 'MilkMouse':
+        r = milkMouseUltimate(state, ownerIndex, opt.mouseBench !== undefined ? opt.mouseBench : null);
+        break;
+      case 'MilkPink':
+        if (owner.healUltimateUsedThisGame) r = fail('奶粉大招每方每局限用一次。');
+        else r = milkPinkUltimate(state, ownerIndex,
+          opt.pinkFirst !== undefined ? opt.pinkFirst : null,
+          opt.pinkSecond !== undefined ? opt.pinkSecond : null);
+        break;
+      case 'MilkEgg':
+        r = milkEggUltimate(state, ownerIndex);
+        break;
+      case 'SoyMilk':
+        r = soyMilkUltimate(state, ownerIndex);
+        break;
+      case 'SigmaFrog':
+        r = sigmaFrogUltimate(state, ownerIndex);
+        break;
+      default:
+        r = fail('没有这个角色的大招。');
+    }
+    if (r && r.message) pushLog(state, r.message);
+    return r;
+  }
+
+  // ── 被动 / 进化 / 换位 / 击倒 ─────────────────────────────
+  function onBecameMain(state, playerIndex, expiresAtTurn) {
+    if (playerIndex < 0 || playerIndex > 1) return;
+    const mainCharacter = state.players[playerIndex].active;
+    if (!isAlive(mainCharacter)) return;
+    if (mainCharacter.type === 'MilkEgg' && !mainCharacter.firstMainShieldUsed) {
+      mainCharacter.firstMainShieldUsed = true;
+      gainShield(mainCharacter, 15, expiresAtTurn);
+    }
+  }
+
+  function milkPinkBenchTurnStart(owner) {
+    let hasPinkOnBench = false;
+    for (const c of owner.bench) {
+      if (c.type === 'MilkPink' && isAlive(c)) { hasPinkOnBench = true; break; }
+    }
+    if (!hasPinkOnBench) return;
+    if (!isAlive(owner.active)) return;
+    moveEmotionToward(owner.active, 60, 10);
+  }
+
+  function canMilkMouseRetreat(owner) {
+    const mainCharacter = owner.active;
+    if (!isAlive(mainCharacter)) return false;
+    if (mainCharacter.type !== 'MilkMouse') return false;
+    if (mainCharacter.retreatUsed) return false;
+    if (mainCharacter.emotion > 30) return false;
+    return owner.bench.some(isAlive);
+  }
+
+  function milkMouseRetreat(state, ownerIndex, benchIndex) {
+    const owner = state.players[ownerIndex];
+    if (!canMilkMouseRetreat(owner)) return fail('奶鼠现在不能撤退。');
+    if (benchIndex < 0 || benchIndex >= owner.bench.length) return fail('后备位置无效。');
+    if (!isAlive(owner.bench[benchIndex])) return fail('该后备已倒下。');
+    const enemyMain = state.players[1 - ownerIndex].active;
+    if (enemyMain && enemyMain.hp > 0 && owner.bench[benchIndex].type === enemyMain.type) {
+      return fail('不能撤退成与对方主战同名的角色。');
+    }
+    const tmp = owner.active;
+    owner.active = owner.bench[benchIndex];
+    owner.bench[benchIndex] = tmp;
+    owner.bench[benchIndex].retreatUsed = true;
+    return ok('奶鼠钻回草丛，与后备交换位置。');
+  }
+
+  function canEvolveToSigma(owner) {
+    const mainCharacter = owner.active;
+    if (!isAlive(mainCharacter)) return false;
+    if (mainCharacter.type !== 'MilkFrog') return false;
+    if (!mainCharacter.attackedAtLeastOnce) return false;
+    if (owner.sigmaEvolutionUsedThisGame) return false;
+    return true;
+  }
+
+  function evolveToSigma(owner) {
+    if (!canEvolveToSigma(owner)) return fail('当前不满足进化条件。');
+    const frog = owner.active;
+    const damageTaken = frog.maxHp - frog.hp;
+    const sigma = createCharacter('SigmaFrog');
+    sigma.hp = Math.max(1, sigma.maxHp - damageTaken);
+    sigma.emotion = 50;
+    sigma.energy = frog.energy;
+    sigma.basicAttackUnlocked = frog.basicAttackUnlocked;
+    sigma.shield = frog.shield;
+    sigma.shieldExpiresAtTurn = frog.shieldExpiresAtTurn;
+    sigma.evolved = true;
+    sigma.ultimateBlockedNextTurn = frog.ultimateBlockedNextTurn;
+    sigma.ultimateLockedThisTurn = true;
+    sigma.attackedAtLeastOnce = frog.attackedAtLeastOnce;
+    owner.active = sigma;
+    owner.sigmaEvolutionUsedThisGame = true;
+    return ok('奶蛙进化为西格玛奶蛙！现在 ' + sigma.hp + '/' + sigma.maxHp +
+      ' HP，情绪固定 50，本回合不能使用大招。', sigma.hp);
+  }
+
+  function canAwaken(state, ownerIndex) {
+    if (!state || state.result !== 'Ongoing' || state.phase !== 'Action') return { ok: false, reason: '当前阶段无法觉醒' };
+    if (state.currentPlayerIndex !== ownerIndex) return { ok: false, reason: '当前不是你的回合' };
+    if (state.mainActionUsedThisTurn) return { ok: false, reason: '当前阶段无法觉醒' };
+    const player = state.players[ownerIndex];
+    if (player.sigmaEvolutionUsedThisGame) return { ok: false, reason: '本局已经觉醒过' };
+    if (player.active.type !== 'MilkFrog' || player.active.hp <= 0) return { ok: false, reason: '只有存活的主战奶蛙可以觉醒' };
+    if (!player.active.attackedAtLeastOnce) return { ok: false, reason: '奶蛙尚未完成过攻击' };
+    if (player.score >= state.players[1 - ownerIndex].score) return { ok: false, reason: '己方得分落后至少 1 分时才能觉醒' };
+    return { ok: true, reason: '' };
+  }
+
+  function performAwaken(state, ownerIndex) {
+    const chk = canAwaken(state, ownerIndex);
+    if (!chk.ok) {
+      const r = fail(chk.reason);
+      pushLog(state, r.message);
+      return r;
+    }
+    const r = evolveToSigma(state.players[ownerIndex]);
+    pushLog(state, r.message);
+    return r;
+  }
+
+  function canBecomeMain(state, playerIndex, type, forced) {
+    if (playerIndex < 0 || playerIndex > 1) return false;
+    const enemy = state.players[1 - playerIndex].active;
+    if (enemy.hp <= 0 || type !== enemy.type) return true;
+    if (!forced) return false;
+    return !state.players[playerIndex].bench.some(c => c.hp > 0 && c.type !== enemy.type);
+  }
+
+  function switchMainWithBench(state, playerIndex, benchIndex, expiresAtTurn) {
+    if (playerIndex < 0 || playerIndex > 1) return fail('玩家编号无效。');
+    const owner = state.players[playerIndex];
+    if (!isAlive(owner.active)) return fail('主战已倒下，请走击倒接替。');
+    if (benchIndex < 0 || benchIndex >= owner.bench.length) return fail('后备位置无效。');
+    if (!isAlive(owner.bench[benchIndex])) return fail('该后备已倒下，无法换上场。');
+    if (!canBecomeMain(state, playerIndex, owner.bench[benchIndex].type, false)) {
+      return fail('不能主动换成与对方主战同名的角色。');
+    }
+    const outgoing = charName(owner.active.type);
+    const incoming = charName(owner.bench[benchIndex].type);
+    const tmp = owner.active;
+    owner.active = owner.bench[benchIndex];
+    owner.bench[benchIndex] = tmp;
+    onBecameMain(state, playerIndex, expiresAtTurn);
+    return ok(outgoing + ' 与后备 ' + incoming + ' 交换位置，' + incoming + ' 成为主战。');
+  }
+
+  function canReplaceMain(owner) {
+    if (isAlive(owner.active)) return false;
+    return owner.bench.some(isAlive);
+  }
+
+  function replaceMainWithBench(state, playerIndex, benchIndex, expiresAtTurn) {
+    if (playerIndex < 0 || playerIndex > 1) return fail('玩家编号无效。');
+    const owner = state.players[playerIndex];
+    if (!canReplaceMain(owner)) return fail('主战仍存活或没有可接替的存活后备。');
+    if (benchIndex < 0 || benchIndex >= owner.bench.length) return fail('后备位置无效。');
+    if (!isAlive(owner.bench[benchIndex])) return fail('该后备已倒下，无法接替。');
+    if (!canBecomeMain(state, playerIndex, owner.bench[benchIndex].type, true)) {
+      return fail('还有不同名的后备，请优先选择不同名角色接替。');
+    }
+    const fallen = charName(owner.active.type);
+    const incoming = charName(owner.bench[benchIndex].type);
+    owner.active = owner.bench[benchIndex];
+    owner.bench.splice(benchIndex, 1);
+    onBecameMain(state, playerIndex, expiresAtTurn);
+    return ok(fallen + ' 倒下并移出场地，' + incoming + ' 接替成为主战。');
+  }
+
+  function expireShieldsAtTurnStart(owner, turnNumber) {
+    const expire = (target) => {
+      if (target.shield <= 0) return;
+      if (target.shieldExpiresAtTurn >= 0 && turnNumber >= target.shieldExpiresAtTurn) {
+        target.shield = 0;
+        target.shieldExpiresAtTurn = -1;
+      }
+    };
+    expire(owner.active);
+    for (const c of owner.bench) expire(c);
+  }
+
+  function driftBenchEmotion(owner) {
+    for (const c of owner.bench) {
+      if (isAlive(c)) moveEmotionToward(c, 50, 5);
+    }
+  }
+
+  function checkGameResult(state) {
+    if (state.result !== 'Ongoing') return state.result;
+    const hasNoReplacement = (player) => !isAlive(player.active) && !player.bench.some(isAlive);
+    const aWins = state.players[0].score >= WIN_SCORE || hasNoReplacement(state.players[1]);
+    const bWins = state.players[1].score >= WIN_SCORE || hasNoReplacement(state.players[0]);
+    if (aWins && bWins) return 'Draw';
+    if (aWins) return 'PlayerAWin';
+    if (bWins) return 'PlayerBWin';
+    return 'Ongoing';
+  }
+
+  // ── 道具 ──────────────────────────────────────────────────
+  function canUseItem(state, handIndex) {
+    if (state.result !== 'Ongoing' || state.phase !== 'Action' || state.mainActionUsedThisTurn) {
+      return fail('当前阶段无法使用道具。');
+    }
+    if (state.currentPlayerIndex < 0 || state.currentPlayerIndex > 1) return fail('当前玩家无效。');
+    const player = state.players[state.currentPlayerIndex];
+    if (handIndex < 0 || handIndex >= player.hand.length || player.hand[handIndex].category !== 'Item') {
+      return fail('请选择一张手牌中的道具。');
+    }
+    if (player.active.hp <= 0) return fail('请先处理主战接替。');
+    if (player.itemsUsedThisTurn >= Math.min(2, player.itemsAllowedNextTurn)) {
+      return fail('本回合道具使用次数已达上限。');
+    }
+    const type = player.hand[handIndex].itemType;
+    if (player.itemTypesUsedThisTurn.includes(type)) return fail('同名道具每回合最多使用一次。');
+    if (type === 'SwitchMain' && !player.bench.some(c => c.hp > 0 && canBecomeMain(state, state.currentPlayerIndex, c.type, false))) {
+      return fail('没有可换位的后备：主动主战不能与对方同名。');
+    }
+    return { success: true, message: '可以使用道具。', amount: 0, turnEnded: false, gameEnded: false, requiresHandDiscard: false };
+  }
+
+  function itemUsability(state, handIndex) {
+    const base = canUseItem(state, handIndex);
+    if (!base.success) return { ok: false, reason: base.message };
+    const player = state.players[state.currentPlayerIndex];
+    const enemy = state.players[1 - state.currentPlayerIndex];
+    const type = player.hand[handIndex].itemType;
+    if (type === 'CannotUltimate') {
+      if (!isAlive(enemy.active) || enemy.active.emotion > 30 || hasFixedEmotion(enemy.active.type)) {
+        return { ok: false, reason: '这集笑不出来只能对低落的敌方主战使用' };
+      }
+    }
+    return { ok: true, reason: '' };
+  }
+
+  function validateReturnUids(player, uids, excludedUid) {
+    if (!Array.isArray(uids) || uids.length > 2) return false;
+    const seen = new Set();
+    for (const uid of uids) {
+      if (seen.has(uid)) return false;
+      seen.add(uid);
+      if (uid === excludedUid) return false;
+      const card = player.hand.find(c => c.instanceId === uid);
+      if (!card || card.category !== 'Item') return false;
+    }
+    return true;
+  }
+
+  function itemDescription(type) {
+    return ITEMS[type] ? ITEMS[type].desc : '未知道具。';
+  }
+
+  // choice: { handIndex, targetIndex?, returnedUids?: [uidsP0, uidsP1] }
+  function useItem(state, choice, rng) {
+    const rand = rng || Math.random;
+    const allowed = canUseItem(state, choice.handIndex);
+    if (!allowed.success) return allowed;
+
+    const ownerIndex = state.currentPlayerIndex;
+    const ownerBefore = state.players[ownerIndex];
+    const played = ownerBefore.hand[choice.handIndex];
+    if (!played || played.category !== 'Item') return fail('请选择一张手牌中的道具。');
+    const type = played.itemType;
+
+    const returnedUids = [
+      Array.isArray(choice.returnedUids && choice.returnedUids[0]) ? choice.returnedUids[0] : [],
+      Array.isArray(choice.returnedUids && choice.returnedUids[1]) ? choice.returnedUids[1] : []
+    ];
+    if (type === 'Reorganize') {
+      if (!validateReturnUids(state.players[0], returnedUids[0], ownerIndex === 0 ? played.instanceId : null)) {
+        return fail('重新组织需选择至多两张不同道具，角色和正在使用的道具不能选。');
+      }
+      if (!validateReturnUids(state.players[1], returnedUids[1], ownerIndex === 1 ? played.instanceId : null)) {
+        return fail('重新组织需选择至多两张不同道具，角色和正在使用的道具不能选。');
+      }
+    }
+
+    const next = deepClone(state);
+    const owner = next.players[ownerIndex];
+    const enemy = next.players[1 - ownerIndex];
+    owner.hand.splice(choice.handIndex, 1);
+    let effect = ok('');
+
+    switch (type) {
+      case 'MilkTea':
+      case 'MilkPoop':
+      case 'Hug': {
+        const targetOwner = type === 'MilkPoop' ? enemy : owner;
+        const target = findTarget(targetOwner, choice.targetIndex);
+        if (!target || target.hp <= 0) return fail('目标无效或已经倒下。');
+        if (type === 'Hug') {
+          effect = healCharacter(target, 10);
+          const change = Math.max(-15, Math.min(15, 60 - target.emotion));
+          effect.message += ' ' + adjustEmotion(target, change).message;
+        } else {
+          effect = adjustEmotion(target, type === 'MilkTea' ? 25 : -20);
+          effect.success = true;
+        }
+        break;
+      }
+      case 'DrawTwo':
+        effect = drawCards(next, ownerIndex, 2, rand);
+        break;
+      case 'CannotUltimate':
+        if (enemy.active.hp <= 0 || enemy.active.emotion > 30 || hasFixedEmotion(enemy.active.type)) {
+          return fail('这集笑不出来只能对低落的敌方主战使用。');
+        }
+        enemy.active.ultimateBlockedNextTurn = true;
+        effect = ok('敌方主战在其下个回合无法使用大招。');
+        break;
+      case 'AttackBonus':
+        owner.attackBonusPending = true;
+        effect = ok(itemDescription(type));
+        break;
+      case 'Reorganize': {
+        const nextRand = rand;
+        for (let p = 0; p < 2; ++p) {
+          const player = next.players[p];
+          const uids = returnedUids[p];
+          const indices = [];
+          for (const uid of uids) {
+            const idx = player.hand.findIndex(c => c.instanceId === uid);
+            if (idx >= 0) indices.push(idx);
+          }
+          indices.sort((a, b) => b - a);
+          for (const idx of indices) {
+            player.deck.push(player.hand[idx]);
+            player.hand.splice(idx, 1);
+          }
+          if (indices.length > 0) {
+            shuffleDeck(player.deck, nextRand);
+            drawCards(next, p, indices.length, nextRand);
+          }
+        }
+        effect = ok('双方已完成手牌重新组织。');
+        break;
+      }
+      case 'SwitchMain': {
+        const target = findTarget(owner, choice.targetIndex);
+        if (choice.targetIndex <= 0 || !target || target.hp <= 0) return fail('请选择一名存活的己方后备。');
+        effect = switchMainWithBench(next, ownerIndex, choice.targetIndex - 1, next.turnNumber + 2);
+        break;
+      }
+      default:
+        return fail('未知道具类型。');
+    }
+    if (!effect.success) return effect;
+
+    owner.discardPile.push(played);
+    ++owner.itemsUsedThisTurn;
+    owner.itemTypesUsedThisTurn.push(type);
+
+    if (owner.itemsUsedThisTurn === 2 && enemy.active.hp > 0 && enemy.active.type === 'SoyMilk') {
+      effect.message += ' ' + adjustEmotion(enemy.active, 15).message;
+    }
+    effect.message = getItemName(type) + '：' + effect.message;
+    pushLog(next, effect.message);
+    // 一次性提交到原 state，保证失败时原状态不变。
+    for (const key of Object.keys(state)) delete state[key];
+    Object.assign(state, next);
+    return effect;
+  }
+
+  // ── 部署 / 回合 ───────────────────────────────────────────
+  function deployCharacter(state, ownerIndex, handIndex) {
+    const player = state.players[ownerIndex];
+    if (player.bench.length >= 3) return fail('后备已满。');
+    const card = player.hand[handIndex];
+    if (!card || card.category !== 'Character') return fail('请选择一张角色牌。');
+    const c = createCharacter(card.characterType);
+    player.bench.push(c);
+    player.hand.splice(handIndex, 1);
+    const message = getCharacterName(card.characterType) + ' 进入后备。';
+    pushLog(state, message);
+    return ok(message, 0);
+  }
+
+  // 兼容角色名查询
+  function getCharacterName(type) { return charName(type); }
+
+  function assignEnergy(state, ownerIndex, targetIndex) {
+    const player = state.players[ownerIndex];
+    const target = findTarget(player, targetIndex);
+    if (!target) return fail('目标无效。');
+    if (!isAlive(target)) return fail('角色已倒下。');
+    const r = gainEnergy(target, 1);
+    pushLog(state, r.message);
+    return r;
+  }
+
+  function completeTurnStart(state, ownerIndex) {
+    const player = state.players[ownerIndex];
+    const before = player.active.emotion;
+    milkPinkBenchTurnStart(player);
+    const diff = player.active.emotion - before;
+    if (diff !== 0) {
+      pushLog(state, '奶粉的安抚：' + charName(player.active.type) + ' 情绪 ' + (diff > 0 ? '+' : '') + diff + '（' + player.active.emotion + '）。');
+    }
+    state.phase = 'Action';
+    return ok('回合开始完成。');
+  }
+
+  function endTurn(state) {
+    state.phase = 'TurnEnd';
+    const player = state.players[state.currentPlayerIndex];
+    driftBenchEmotion(player);
+    player.itemsUsedThisTurn = 0;
+    player.itemTypesUsedThisTurn = [];
+    player.itemsAllowedNextTurn = 2;
+    player.attackBonusPending = false;
+    const clearSkillLimits = (character) => {
+      character.ultimateLockedThisTurn = false;
+      character.ultimateBlockedNextTurn = false;
+    };
+    clearSkillLimits(player.active);
+    for (const c of player.bench) clearSkillLimits(c);
+    state.currentPlayerIndex = 1 - state.currentPlayerIndex;
+    state.firstTurn = false;
+    ++state.turnNumber;
+    return ok('回合结束。');
+  }
+
+  // 击倒移除、计分、判胜；返回需要接替的玩家。纯状态变更，不弹窗。
+  function removeDefeated(state) {
+    const before = deepClone(state);
+    for (let index = 0; index < 2; ++index) {
+      const player = state.players[index];
+      const deadBench = player.bench.filter(c => c.hp === 0).length;
+      const knockedOut = deadBench + (player.active.hp === 0 ? 1 : 0);
+      player.bench = player.bench.filter(c => c.hp > 0);
+      if (knockedOut > 0) {
+        const opponent = state.players[1 - index];
+        opponent.score += knockedOut;
+        pushLog(state, opponent.name + ' 获得 ' + knockedOut + ' 分，累计 ' + opponent.score + ' 分。');
+      }
+    }
+    state.result = checkGameResult(state);
+    const scoreChanged = before.players[0].score !== state.players[0].score ||
+      before.players[1].score !== state.players[1].score;
+    if (state.result !== 'Ongoing') {
+      state.phase = 'GameOver';
+      return { gameOver: true, scoreChanged: scoreChanged, needReplacement: [], before: before };
+    }
+    const needReplacement = [];
+    for (let index = 0; index < 2; ++index) {
+      if (state.players[index].active.hp === 0) needReplacement.push(index);
+    }
+    return { gameOver: false, scoreChanged: scoreChanged, needReplacement: needReplacement, before: before };
+  }
+
+  // ── 统计与成就 ────────────────────────────────────────────
+  const STATS_VERSION = 2;
+
+  function defaultStats() {
+    return {
+      version: STATS_VERSION,
+      totalMatches: 0,
+      wins: [0, 0],
+      draws: 0,
+      longestTurns: 0,
+      totalTurns: 0,
+      characterUsed: [0, 0, 0, 0, 0, 0],
+      characterKnocked: [0, 0, 0, 0, 0, 0],
+      itemUsed: [0, 0, 0, 0, 0, 0, 0, 0],
+      totalItems: 0,
+      totalDamage: 0,
+      maxDamage: 0,
+      maxMatchDamage: 0,
+      totalHealing: 0,
+      maxShield: 0,
+      awakenings: 0,
+      bestItemsInMatch: 0,
+      bestSameItemInMatch: 0,
+      maxItemsInTurn: 0,
+      currentStreak: 0,
+      streakSide: -1,
+      maxStreak: 0
+    };
+  }
+
+  function normalizeStats(raw) {
+    const base = defaultStats();
+    if (!raw || typeof raw !== 'object') return base;
+    const fixedArrays = {
+      wins: 2, characterUsed: 6, characterKnocked: 6, itemUsed: 8
+    };
+    for (const key of Object.keys(base)) {
+      if (key === 'version') continue;
+      if (key in fixedArrays) {
+        const arr = Array.isArray(raw[key]) ? raw[key] : [];
+        for (let i = 0; i < fixedArrays[key]; ++i) {
+          const v = Number(arr[i]);
+          base[key][i] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+        }
+      } else if (typeof base[key] === 'number') {
+        const v = Number(raw[key]);
+        base[key] = Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+      }
+    }
+    base.version = STATS_VERSION;
+    if (base.streakSide !== 0 && base.streakSide !== 1) base.streakSide = -1;
+    return base;
+  }
+
+  function createMatchTracker() {
+    return {
+      active: false,
+      damage: [0, 0],
+      maxDamage: 0,
+      maxShield: 0,
+      healTotal: 0,
+      itemsTotal: 0,
+      itemCount: [0, 0, 0, 0, 0, 0, 0, 0],
+      maxItemsInTurn: 0,
+      charUsed: [0, 0, 0, 0, 0, 0],
+      charKnocked: [0, 0, 0, 0, 0, 0],
+      awakenings: 0
+    };
+  }
+
+  function maxShieldValue(state) {
+    let best = 0;
+    for (const p of state.players) {
+      best = Math.max(best, p.active.shield);
+      for (const c of p.bench) best = Math.max(best, c.shield);
+    }
+    return best;
+  }
+
+  function effectiveHp(c) { return c.hp + Math.max(0, c.shield); }
+
+  function statsBeginMatch(match, state, fresh) {
+    Object.assign(match, createMatchTracker());
+    match.active = true;
+    match.maxShield = maxShieldValue(state);
+    if (fresh) {
+      for (let p = 0; p < 2; ++p) {
+        const at = CHAR_ORDER.indexOf(state.players[p].active.type);
+        if (at >= 0) ++match.charUsed[at];
+        for (const c of state.players[p].bench) {
+          const bt = CHAR_ORDER.indexOf(c.type);
+          if (bt >= 0) ++match.charUsed[bt];
+        }
+      }
+    }
+  }
+
+  function statsRecordAction(match, before, after, kind, itemIndex) {
+    if (!match || !match.active) return;
+    match.maxShield = Math.max(match.maxShield, maxShieldValue(after));
+
+    if (kind === 'Attack' || kind === 'Ultimate') {
+      const attacker = before.currentPlayerIndex;
+      if (attacker >= 0 && attacker <= 1) {
+        const enemy = 1 - attacker;
+        const b = before.players[enemy];
+        const a = after.players[enemy];
+        let dmg = Math.max(0, effectiveHp(b.active) - effectiveHp(a.active));
+        const n = Math.min(b.bench.length, a.bench.length);
+        for (let i = 0; i < n; ++i) {
+          dmg += Math.max(0, effectiveHp(b.bench[i]) - effectiveHp(a.bench[i]));
+        }
+        match.damage[attacker] += dmg;
+        match.maxDamage = Math.max(match.maxDamage, dmg);
+      }
+    }
+
+    if (kind === 'Item' || kind === 'Ultimate') {
+      for (let p = 0; p < 2; ++p) {
+        const b = before.players[p];
+        const a = after.players[p];
+        match.healTotal += Math.max(0, a.active.hp - b.active.hp);
+        const n = Math.min(b.bench.length, a.bench.length);
+        for (let i = 0; i < n; ++i) {
+          match.healTotal += Math.max(0, a.bench[i].hp - b.bench[i].hp);
+        }
+      }
+    }
+
+    if (kind === 'Item' && itemIndex >= 0 && itemIndex < ITEM_ORDER.length) {
+      ++match.itemCount[itemIndex];
+      ++match.itemsTotal;
+      const cur = after.currentPlayerIndex;
+      if (cur >= 0 && cur <= 1) {
+        match.maxItemsInTurn = Math.max(match.maxItemsInTurn, after.players[cur].itemsUsedThisTurn);
+      }
+    }
+
+    if (kind === 'Deploy') {
+      for (let p = 0; p < 2; ++p) {
+        if (after.players[p].bench.length > before.players[p].bench.length && after.players[p].bench.length > 0) {
+          const t = CHAR_ORDER.indexOf(after.players[p].bench[after.players[p].bench.length - 1].type);
+          if (t >= 0) ++match.charUsed[t];
+        }
+      }
+    }
+
+    if (kind === 'Evolve') {
+      for (let p = 0; p < 2; ++p) {
+        if (before.players[p].active.type !== after.players[p].active.type &&
+            after.players[p].active.type === 'SigmaFrog') {
+          ++match.charUsed[CHAR_ORDER.indexOf('SigmaFrog')];
+          ++match.awakenings;
+        }
+      }
+    }
+
+    if (kind === 'Knockout') {
+      for (let p = 0; p < 2; ++p) {
+        const b = before.players[p];
+        const a = after.players[p];
+        const beforeCount = [0, 0, 0, 0, 0, 0];
+        const afterCount = [0, 0, 0, 0, 0, 0];
+        for (const c of b.bench) { const t = CHAR_ORDER.indexOf(c.type); if (t >= 0) ++beforeCount[t]; }
+        for (const c of a.bench) { const t = CHAR_ORDER.indexOf(c.type); if (t >= 0) ++afterCount[t]; }
+        for (let t = 0; t < 6; ++t) {
+          if (beforeCount[t] > afterCount[t]) match.charKnocked[t] += beforeCount[t] - afterCount[t];
+        }
+        if (b.active.hp > 0 && a.active.hp === 0) {
+          const t = CHAR_ORDER.indexOf(b.active.type);
+          if (t >= 0) ++match.charKnocked[t];
+        }
+      }
+    }
+  }
+
+  function distinctPositive(arr) {
+    let n = 0;
+    for (const v of arr) if (v > 0) ++n;
+    return n;
+  }
+
+  function buildAchievements(stats) {
+    const defs = [
+      { name: '初来乍到', desc: '完成第一局对局。', progress: stats.totalMatches, target: 1 },
+      { name: '先笑为敬', desc: '任意一方赢得一局对局。', progress: stats.wins[0] + stats.wins[1], target: 1 },
+      { name: '绷不住了', desc: '单次造成至少 55 点伤害。', progress: stats.maxDamage, target: 55 },
+      { name: '奶笑', desc: '单局累计造成至少 100 点伤害。', progress: stats.maxMatchDamage, target: 100 },
+      { name: '爱喝奶', desc: '累计使用 5 次「奶茶一口」。', progress: stats.itemUsed[0], target: 5 },
+      { name: '道具大师', desc: '单局使用 8 张道具。', progress: stats.bestItemsInMatch, target: 8 },
+      { name: '一回合两张', desc: '单回合使用 2 张道具。', progress: stats.maxItemsInTurn, target: 2 },
+      { name: '铁壁', desc: '单次拥有至少 30 点护盾。', progress: stats.maxShield, target: 30 },
+      { name: '起死回生', desc: '触发一次奶蛙劣势觉醒。', progress: stats.awakenings, target: 1 },
+      { name: '全家福', desc: '让六种角色都出场过。', progress: distinctPositive(stats.characterUsed), target: 6 },
+      { name: '八仙过海', desc: '使用过全部八种道具。', progress: distinctPositive(stats.itemUsed), target: 8 },
+      { name: '一张到底', desc: '单局同一种道具使用 3 次。', progress: stats.bestSameItemInMatch, target: 3 },
+      { name: '三连胜', desc: '同一方连续赢下 3 局对局（平局会中断连胜）。', progress: stats.maxStreak, target: 3 },
+      { name: '老玩家', desc: '累计完成 10 局对局。', progress: stats.totalMatches, target: 10 }
+    ];
+    return defs.map(d => {
+      const p = Math.max(0, Math.floor(Number(d.progress) || 0));
+      return { name: d.name, desc: d.desc, progress: p, target: d.target, unlocked: p >= d.target };
+    });
+  }
+
+  function statsFinishMatch(stats, match, state) {
+    if (!match || !match.active) {
+      return { summary: null, achievements: buildAchievements(stats), newAchievements: [] };
+    }
+    const oldAch = buildAchievements(stats).map(a => a.unlocked);
+    const m = match;
+    ++stats.totalMatches;
+    if (state.result === 'PlayerAWin') ++stats.wins[0];
+    else if (state.result === 'PlayerBWin') ++stats.wins[1];
+    else if (state.result === 'Draw') ++stats.draws;
+
+    if (state.result === 'PlayerAWin' || state.result === 'PlayerBWin') {
+      const winnerSide = state.result === 'PlayerAWin' ? 0 : 1;
+      if (stats.streakSide === winnerSide) ++stats.currentStreak;
+      else { stats.streakSide = winnerSide; stats.currentStreak = 1; }
+      stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak);
+    } else if (state.result === 'Draw') {
+      stats.currentStreak = 0;
+      stats.streakSide = -1;
+    }
+
+    stats.longestTurns = Math.max(stats.longestTurns, state.turnNumber);
+    stats.totalTurns += Math.max(0, state.turnNumber);
+    for (let i = 0; i < 6; ++i) {
+      stats.characterUsed[i] += m.charUsed[i];
+      stats.characterKnocked[i] += m.charKnocked[i];
+    }
+    for (let i = 0; i < 8; ++i) stats.itemUsed[i] += m.itemCount[i];
+    stats.totalItems += m.itemsTotal;
+    stats.totalDamage += m.damage[0] + m.damage[1];
+    stats.maxDamage = Math.max(stats.maxDamage, m.maxDamage);
+    stats.maxMatchDamage = Math.max(stats.maxMatchDamage, Math.max(m.damage[0], m.damage[1]));
+    stats.totalHealing += m.healTotal;
+    stats.maxShield = Math.max(stats.maxShield, m.maxShield);
+    stats.awakenings += m.awakenings;
+    stats.bestItemsInMatch = Math.max(stats.bestItemsInMatch, m.itemsTotal);
+    stats.maxItemsInTurn = Math.max(stats.maxItemsInTurn, m.maxItemsInTurn);
+    let bestSame = 0;
+    for (let i = 0; i < 8; ++i) bestSame = Math.max(bestSame, m.itemCount[i]);
+    stats.bestSameItemInMatch = Math.max(stats.bestSameItemInMatch, bestSame);
+
+    const newAch = buildAchievements(stats);
+    const newly = newAch.filter((a, i) => a.unlocked && !oldAch[i]);
+    return {
+      summary: {
+        turns: state.turnNumber,
+        damage: m.damage.slice(),
+        maxDamage: m.maxDamage,
+        items: m.itemsTotal,
+        awakenings: m.awakenings,
+        maxShield: m.maxShield
+      },
+      achievements: newAch,
+      newAchievements: newly
+    };
+  }
+
+  // ── 导出 ──────────────────────────────────────────────────
+  const api = {
+    CHARACTERS, CHAR_ORDER, BASE_CHARS, ITEMS, ITEM_ORDER, EMOTION, MAX_ENERGY, WIN_SCORE,
+    deepClone, pushLog, shuffle, shuffleDeck,
+    createCharacter, createPlayer, createNewGame, createRandomDeck, makeItemCard, makeCharacterCard,
+    drawCards, dealOpeningHands, placeOpeningCharacters,
+    charName, getCharacterName, getItemName, getItemShort, itemDescription,
+    isAlive, hasFixedEmotion, basicAttackDamage, ultimateEnergyCost, clampEmotion,
+    emotionAttackModifier, emotionAttackModifierForSnapshot, adjustEmotion, moveEmotionToward,
+    healCharacter, applyDamage, gainShield, gainEnergy, hasEnergy, spendEnergy, loseHpDirectly,
+    payForUltimate, nextOwnTurn, findTarget,
+    attackEnemyMain, attackEnemyBench, performBasicAttackRules, performBasicAttack, canBasicAttack,
+    milkFrogUltimate, milkMouseUltimate, milkPinkUltimate, milkEggUltimate, soyMilkUltimate, sigmaFrogUltimate,
+    canUseUltimate, performUltimate,
+    onBecameMain, milkPinkBenchTurnStart, canMilkMouseRetreat, milkMouseRetreat,
+    canEvolveToSigma, evolveToSigma, canAwaken, performAwaken,
+    canBecomeMain, switchMainWithBench, canReplaceMain, replaceMainWithBench,
+    expireShieldsAtTurnStart, driftBenchEmotion, checkGameResult,
+    canUseItem, itemUsability, useItem,
+    deployCharacter, assignEnergy, completeTurnStart, endTurn, removeDefeated,
+    STATS_VERSION, defaultStats, normalizeStats, createMatchTracker, statsBeginMatch,
+    statsRecordAction, statsFinishMatch, buildAchievements
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  global.MilkyEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/* ============================================================
+ * 奶家人情绪羁绊卡牌对战 · Web 界面与本地数据
+ * 数据存储：浏览器 localStorage（无服务器）
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  const E = window.MilkyEngine;
+  const CHAR = E.CHARACTERS;
+  const ITEMS = E.ITEMS;
+  const CHAR_ORDER = E.CHAR_ORDER;
+  const ITEM_ORDER = E.ITEM_ORDER;
+
+  const SAVE_KEY = 'milky_save_v1';
+  const STATS_KEY = 'milky_stats_v2';
+  const SAVE_VERSION = 1;
+
+  let state = null;        // 当前对局状态
+  let match = null;        // 当前对局统计
+  let stats = E.defaultStats(); // 历史统计 + 成就
+  let busy = false;        // 正在处理动作/弹窗流程
+  let modalState = null;   // { resolve, dismissible }
+  let homeSave = null;     // 首页渲染时读到的存档
+
+  // ── 基础工具 ─────────────────────────────────────────────
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (err) { return null; }
+  }
+  function safeSet(key, value) {
+    try { window.localStorage.setItem(key, value); return true; } catch (err) { return false; }
+  }
+  function safeRemove(key) {
+    try { window.localStorage.removeItem(key); return true; } catch (err) { return false; }
+  }
+
+  function loadStats() {
+    const raw = safeGet(STATS_KEY);
+    if (!raw) return E.defaultStats();
+    try { return E.normalizeStats(JSON.parse(raw)); } catch (err) { return E.defaultStats(); }
+  }
+  function persistStats() {
+    safeSet(STATS_KEY, JSON.stringify(stats));
+  }
+
+  // ── 本地存档（对局）───────────────────────────────────────
+  function autoSave() {
+    if (!state || state.result !== 'Ongoing' || state.phase !== 'Action') return false;
+    const data = { version: SAVE_VERSION, savedAt: Date.now(), state: state, match: match };
+    return safeSet(SAVE_KEY, JSON.stringify(data));
+  }
+
+  function loadSave() {
+    const raw = safeGet(SAVE_KEY);
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      if (!data || data.version !== SAVE_VERSION || !data.state) return null;
+      const st = data.state;
+      if (!Array.isArray(st.players) || st.players.length !== 2) return null;
+      if (st.phase !== 'Action' || st.result !== 'Ongoing') return null;
+      for (const p of st.players) {
+        if (!p || !p.active || !Array.isArray(p.bench) || !Array.isArray(p.hand) ||
+            !Array.isArray(p.deck) || !Array.isArray(p.discardPile)) return null;
+      }
+      return data;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function restoreMatch(raw) {
+    const base = E.createMatchTracker();
+    base.active = true;
+    if (!raw || typeof raw !== 'object') return base;
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+    base.damage = [num(raw.damage && raw.damage[0]), num(raw.damage && raw.damage[1])];
+    base.maxDamage = num(raw.maxDamage);
+    base.maxShield = num(raw.maxShield);
+    base.healTotal = num(raw.healTotal);
+    base.itemsTotal = num(raw.itemsTotal);
+    base.maxItemsInTurn = num(raw.maxItemsInTurn);
+    base.awakenings = num(raw.awakenings);
+    for (let i = 0; i < 8; ++i) base.itemCount[i] = num(raw.itemCount && raw.itemCount[i]);
+    for (let i = 0; i < 6; ++i) {
+      base.charUsed[i] = num(raw.charUsed && raw.charUsed[i]);
+      base.charKnocked[i] = num(raw.charKnocked && raw.charKnocked[i]);
+    }
+    return base;
+  }
+
+  // ── Toast / Modal ─────────────────────────────────────────
+  let toastTimer = null;
+  function toast(message, type) {
+    const root = $('#toast-root');
+    if (!root) return;
+    root.innerHTML = '<div class="toast ' + (type || 'info') + '">' + esc(message) + '</div>';
+    root.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { root.classList.remove('show'); }, 2600);
+  }
+
+  function openModal(html, opts) {
+    const options = opts || {};
+    return new Promise(function (resolve) {
+      const root = $('#modal-root');
+      root.className = 'modal-root' + (options.className ? ' ' + options.className : '');
+      root.innerHTML = '<div class="modal-backdrop"></div><div class="modal-card ' + (options.cardClass || '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+      root.classList.remove('hidden');
+      modalState = { resolve: resolve, dismissible: !!options.dismissible };
+      document.body.classList.add('modal-open');
+      const backdrop = root.querySelector('.modal-backdrop');
+      if (options.dismissible) {
+        backdrop.addEventListener('click', function () { closeModal(null); });
+      }
+      if (options.onMount) {
+        options.onMount(root.querySelector('.modal-card'), closeModal);
+      }
+    });
+  }
+
+  function closeModal(value) {
+    if (!modalState) return;
+    const resolve = modalState.resolve;
+    modalState = null;
+    const root = $('#modal-root');
+    if (root) { root.classList.add('hidden'); root.innerHTML = ''; }
+    document.body.classList.remove('modal-open');
+    resolve(value);
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && modalState && modalState.dismissible) {
+      closeModal(null);
+    }
+  });
+
+  function showConfirm(title, message, confirmLabel, cancelLabel) {
+    const html = '<div class="modal-head"><h2>' + esc(title) + '</h2></div>' +
+      '<div class="modal-text">' + esc(message) + '</div>' +
+      '<div class="modal-actions">' +
+      '<button class="btn ghost" id="confirm-no">' + esc(cancelLabel || '取消') + '</button>' +
+      '<button class="btn primary" id="confirm-yes">' + esc(confirmLabel || '确认') + '</button></div>';
+    return openModal(html, {
+      dismissible: true,
+      onMount: function (card, close) {
+        card.querySelector('#confirm-no').addEventListener('click', function () { close(false); });
+        card.querySelector('#confirm-yes').addEventListener('click', function () { close(true); });
+      }
+    }).then(function (v) { return v === true; });
+  }
+
+  function showHandover(playerIndex, subtitle) {
+    const player = state ? state.players[playerIndex] : null;
+    const name = player ? player.name : (playerIndex === 0 ? '憋笑派' : '大笑派');
+    const color = playerIndex === 0 ? 'blue' : 'orange';
+    const html = '<div class="handover ' + color + '">' +
+      '<div class="handover-icon">' + (playerIndex === 0 ? '🐸' : '🔶') + '</div>' +
+      '<div class="handover-kicker">轮到你了</div>' +
+      '<h2>' + esc(name) + '</h2>' +
+      '<p>' + esc(subtitle || '请把屏幕交给 ' + name + '，确认后再继续。') + '</p>' +
+      '<button class="btn primary big" id="handover-btn">我是' + esc(name) + '，继续</button>' +
+      '</div>';
+    return openModal(html, {
+      dismissible: false,
+      className: 'handover-root',
+      onMount: function (card, close) {
+        card.querySelector('#handover-btn').addEventListener('click', function () { close(true); });
+      }
+    });
+  }
+
+  // ── 选项弹窗（选角色 / 选道具）────────────────────────────
+  function optionCardHtml(o, index) {
+    const disabled = !!o.disabled;
+    const stats = o.stats || '';
+    return '<button class="option-card ' + (disabled ? 'is-disabled' : '') + '" data-opt="' + index + '"' +
+      (disabled ? ' disabled' : '') + (o.accent ? ' accent-' + o.accent : '') + '>' +
+      (o.icon ? '<span class="option-icon">' + esc(o.icon) + '</span>' : '') +
+      '<span class="option-body"><span class="option-label">' + esc(o.label) + '</span>' +
+      (o.sub ? '<span class="option-sub">' + esc(o.sub) + '</span>' : '') +
+      (stats ? stats : '') +
+      (disabled && o.reason ? '<span class="option-reason">' + esc(o.reason) + '</span>' : '') +
+      '</span></button>';
+  }
+
+  function pickOptionModal(opts) {
+    const allowCancel = opts.allowCancel !== false;
+    const options = opts.options || [];
+    const html = '<div class="modal-head"><h2>' + esc(opts.title || '请选择') + '</h2>' +
+      (opts.subtitle ? '<p>' + esc(opts.subtitle) + '</p>' : '') + '</div>' +
+      '<div class="option-grid' + (opts.gridClass ? ' ' + opts.gridClass : '') + '">' +
+      options.map(optionCardHtml).join('') + '</div>' +
+      (allowCancel ? '<div class="modal-actions"><button class="btn ghost" id="pick-cancel">' + esc(opts.cancelLabel || '取消') + '</button></div>' : '');
+    return openModal(html, {
+      dismissible: allowCancel,
+      className: 'pick-root',
+      onMount: function (card, close) {
+        $$('[data-opt]', card).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const o = options[Number(btn.dataset.opt)];
+            if (!o || o.disabled) return;
+            close(o.value);
+          });
+        });
+        const cancel = $('#pick-cancel', card);
+        if (cancel) cancel.addEventListener('click', function () { close(null); });
+      }
+    });
+  }
+
+  function buildCharacterOptions(playerIndex, opts) {
+    const p = state.players[playerIndex];
+    const list = [];
+    function push(idx, c, slot) {
+      if (opts.onlyBench && idx === 0) return;
+      if (opts.excludeIndex !== undefined && opts.excludeIndex === idx) return;
+      if (!c) return;
+      let disabled = false;
+      let reason = '';
+      if (!E.isAlive(c)) { disabled = true; reason = '已倒下'; }
+      if (opts.mode === 'energy' && c.energy >= 3) { disabled = true; reason = '元气已达 3 点上限'; }
+      if ((opts.mode === 'becoming' || opts.mode === 'forced') && E.isAlive(c)) {
+        const allowed = opts.mode === 'forced'
+          ? E.canBecomeMain(state, playerIndex, c.type, true)
+          : E.canBecomeMain(state, playerIndex, c.type, false);
+        if (!allowed) {
+          disabled = true;
+          reason = opts.mode === 'forced' ? '还有不同名的后备，请优先选择不同名角色接替' : '不能主动换成与对方主战同名的角色';
+        }
+      }
+      if (opts.disabledIndex === idx) { disabled = true; reason = opts.disabledReason || '不可选择'; }
+      const emo = E.hasFixedEmotion(c.type) ? '情绪固定' : emotionLabel(c);
+      const tags = [];
+      if (!c.basicAttackUnlocked) tags.push('普攻未解锁');
+      if (c.ultimateLockedThisTurn) tags.push('本回合禁大招');
+      if (c.ultimateBlockedNextTurn) tags.push('下回合禁大招');
+      list.push({
+        label: slot + ' · ' + CHAR[c.type].name,
+        sub: 'HP ' + c.hp + '/' + c.maxHp + ' · 元气 ' + c.energy + '/3 · ' + emo + (c.shield > 0 ? ' · 🛡 ' + c.shield : ''),
+        icon: CHAR[c.type].icon,
+        value: idx,
+        disabled: disabled,
+        reason: reason || tags.join(' / '),
+        accent: c.type
+      });
+    }
+    if (!opts.onlyBench) push(0, p.active, '主战');
+    p.bench.forEach(function (c, i) { push(i + 1, c, '后备 ' + (i + 1)); });
+    return list;
+  }
+
+  function pickCharacterModal(opts) {
+    return pickOptionModal({
+      title: opts.title || '选择角色',
+      subtitle: opts.subtitle || '',
+      options: buildCharacterOptions(opts.playerIndex, opts),
+      allowCancel: opts.allowCancel !== false,
+      cancelLabel: opts.cancelLabel || '取消',
+      gridClass: opts.gridClass || ''
+    });
+  }
+
+  function pickItemFromHand(playerIndex, opts) {
+    const p = state.players[playerIndex];
+    const options = [];
+    p.hand.forEach(function (card, index) {
+      if (card.category !== 'Item') return;
+      if (opts && opts.excludeUid === card.instanceId) return;
+      options.push({
+        label: ITEMS[card.itemType].name,
+        sub: ITEMS[card.itemType].desc,
+        icon: ITEMS[card.itemType].icon,
+        value: index,
+        accent: card.itemType
+      });
+    });
+    if (!options.length) return Promise.resolve(null);
+    return pickOptionModal({
+      title: (opts && opts.title) || '选择一张道具',
+      subtitle: (opts && opts.subtitle) || '',
+      options: options,
+      allowCancel: !opts || opts.allowCancel !== false,
+      cancelLabel: (opts && opts.cancelLabel) || '取消'
+    });
+  }
+
+  // 重新组织：选 0~2 张道具，返回 UID 数组或 null（取消整个道具）
+  function pickReturnCards(playerIndex, excludeUid, max) {
+    const p = state.players[playerIndex];
+    const items = [];
+    p.hand.forEach(function (card, index) {
+      if (card.category === 'Item' && card.instanceId !== excludeUid) items.push({ card: card, index: index });
+    });
+    if (!items.length) return Promise.resolve([]);
+    const selected = new Set();
+    const cardsHtml = items.map(function (item) {
+      const d = ITEMS[item.card.itemType];
+      return '<button class="option-card hand-option" data-uid="' + item.card.instanceId + '">' +
+        '<span class="option-icon">' + esc(d.icon) + '</span>' +
+        '<span class="option-body"><span class="option-label">' + esc(d.name) + '</span>' +
+        '<span class="option-sub">' + esc(d.desc) + '</span></span></button>';
+    }).join('');
+    const html = '<div class="modal-head"><h2>' + esc(p.name) + ' 重新组织手牌</h2>' +
+      '<p>选择至多 ' + max + ' 张道具手牌洗回牌库，再抽回等量。角色牌不能洗回。' +
+      '<span class="select-count" id="reorg-count">已选 0/' + max + '</span></p></div>' +
+      '<div class="option-grid">' + cardsHtml + '</div>' +
+      '<div class="modal-actions"><button class="btn ghost" id="reorg-cancel">取消使用道具</button>' +
+      '<button class="btn primary" id="reorg-ok">选好了</button></div>';
+    return openModal(html, {
+      dismissible: false,
+      onMount: function (card, close) {
+        const refresh = function () {
+          $$('[data-uid]', card).forEach(function (btn) {
+            const uid = Number(btn.dataset.uid);
+            const isSelected = selected.has(uid);
+            btn.classList.toggle('is-selected', isSelected);
+            btn.disabled = !isSelected && selected.size >= max;
+            btn.querySelector('.option-label').textContent = (isSelected ? '✓ ' : '') +
+              ITEMS[items.find(function (it) { return it.card.instanceId === uid; }).card.itemType].name;
+          });
+          const count = $('#reorg-count', card);
+          if (count) count.textContent = '已选 ' + selected.size + '/' + max;
+        };
+        $$('[data-uid]', card).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const uid = Number(btn.dataset.uid);
+            if (selected.has(uid)) selected.delete(uid);
+            else if (selected.size < max) selected.add(uid);
+            refresh();
+          });
+        });
+        $('#reorg-cancel', card).addEventListener('click', function () { close(null); });
+        $('#reorg-ok', card).addEventListener('click', function () { close(Array.from(selected)); });
+        refresh();
+      }
+    });
+  }
+
+  // ── 显示辅助 ─────────────────────────────────────────────
+  function emotionLabel(c) {
+    if (E.hasFixedEmotion(c.type)) return '固定';
+    if (c.emotion <= 30) return '低落';
+    if (c.emotion >= 71) return '亢奋';
+    return '平稳';
+  }
+  function emotionClass(c) {
+    if (E.hasFixedEmotion(c.type)) return 'fixed';
+    if (c.emotion <= 30) return 'low';
+    if (c.emotion >= 71) return 'high';
+    return 'mid';
+  }
+  function hpClass(c) {
+    const ratio = c.maxHp > 0 ? c.hp / c.maxHp : 0;
+    if (ratio <= 0.25) return 'danger';
+    if (ratio <= 0.5) return 'warn';
+    return 'ok';
+  }
+  function pipsHtml(energy) {
+    return [0, 1, 2].map(function (i) { return '<i class="pip' + (i < energy ? ' on' : '') + '"></i>'; }).join('');
+  }
+
+  function tagHtml(text, cls) { return '<span class="tag ' + (cls || '') + '">' + esc(text) + '</span>'; }
+
+  function activeCardHtml(c, playerIndex) {
+    const d = CHAR[c.type];
+    const hpPct = Math.max(0, Math.min(100, c.maxHp > 0 ? c.hp / c.maxHp * 100 : 0));
+    const fixed = E.hasFixedEmotion(c.type);
+    const tags = [];
+    if (!c.basicAttackUnlocked) tags.push(tagHtml('普攻未解锁', 'muted'));
+    if (c.ultimateLockedThisTurn) tags.push(tagHtml('本回合禁大招', 'warn'));
+    if (c.ultimateBlockedNextTurn) tags.push(tagHtml('下回合禁大招', 'warn'));
+    if (c.retreatUsed && c.type === 'MilkMouse') tags.push(tagHtml('已撤退', 'muted'));
+    if (c.evolved) tags.push(tagHtml('已觉醒', 'good'));
+    if (c.shield > 0) tags.push(tagHtml('护盾 ' + c.shield + '（' + (c.shieldExpiresAtTurn >= 0 ? '回合 ' + c.shieldExpiresAtTurn + ' 到期' : '持续') + '）', 'shield'));
+    return '<div class="char-card active type-' + c.type + '">' +
+      '<div class="char-avatar">' + d.icon + '</div>' +
+      '<div class="char-body">' +
+      '<div class="char-title"><span class="char-name">' + esc(d.name) + '</span>' +
+      (fixed ? '<span class="chip fixed">固定情绪</span>' : '') +
+      '<span class="role-chip">主战</span></div>' +
+      '<div class="bar-row"><span class="bar-label">HP</span>' +
+      '<div class="bar hp"><span class="' + hpClass(c) + '" style="width:' + hpPct + '%"></span></div>' +
+      '<span class="bar-val">' + c.hp + '/' + c.maxHp + '</span></div>' +
+      '<div class="emotion-line">' +
+      '<span class="emotion-pill ' + emotionClass(c) + '">' + emotionLabel(c) + '</span>' +
+      '<div class="emotion-bar"><span class="emo-fill ' + emotionClass(c) + '" style="width:' + Math.max(0, Math.min(100, c.emotion)) + '%"></span>' +
+      '<i class="emo-tick" style="left:30%"></i><i class="emo-tick" style="left:70%"></i></div>' +
+      '<span class="bar-val">' + (fixed ? d.emotion : c.emotion) + '</span></div>' +
+      '<div class="stat-line"><span class="stat-key">元气</span><span class="pips">' + pipsHtml(c.energy) + '</span>' +
+      '<span class="bar-val">' + c.energy + '/3</span>' +
+      (c.shield > 0 ? '<span class="shield-pill">🛡 ' + c.shield + '</span>' : '<span class="shield-pill empty">🛡 0</span>') +
+      '</div>' +
+      (tags.length ? '<div class="tag-row">' + tags.join('') + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function benchCardHtml(c, idx) {
+    const d = CHAR[c.type];
+    const hpPct = Math.max(0, Math.min(100, c.maxHp > 0 ? c.hp / c.maxHp * 100 : 0));
+    const fixed = E.hasFixedEmotion(c.type);
+    const tags = [];
+    if (!c.basicAttackUnlocked) tags.push(tagHtml('未解锁', 'muted'));
+    if (c.ultimateLockedThisTurn || c.ultimateBlockedNextTurn) tags.push(tagHtml('禁大招', 'warn'));
+    if (c.retreatUsed && c.type === 'MilkMouse') tags.push(tagHtml('已撤退', 'muted'));
+    if (c.evolved) tags.push(tagHtml('觉醒', 'good'));
+    return '<div class="char-card bench type-' + c.type + '">' +
+      '<div class="bench-avatar">' + d.icon + '</div>' +
+      '<div class="bench-info">' +
+      '<div class="bench-title"><span class="bench-name">' + esc(d.name) + '</span>' +
+      (fixed ? '<span class="chip fixed mini">固定</span>' : '') + '</div>' +
+      '<div class="bar hp mini"><span class="' + hpClass(c) + '" style="width:' + hpPct + '%"></span></div>' +
+      '<div class="bench-meta">HP ' + c.hp + '/' + c.maxHp + '</div>' +
+      '<div class="bench-meta">⚡ ' + c.energy + '/3 · ' + emotionLabel(c) + ' ' + (fixed ? d.emotion : c.emotion) + (c.shield > 0 ? ' · 🛡' + c.shield : '') + '</div>' +
+      (tags.length ? '<div class="tag-row mini">' + tags.join('') + '</div>' : '') +
+      '</div></div>';
+  }
+
+  function playerPanelHtml(index) {
+    const p = state.players[index];
+    const isCurrent = state.currentPlayerIndex === index && state.result === 'Ongoing';
+    const color = index === 0 ? 'blue' : 'orange';
+    const benchHtml = p.bench.map(function (c, i) { return benchCardHtml(c, i); }).join('');
+    const emptySlots = [];
+    for (let i = p.bench.length; i < 3; ++i) emptySlots.push('<div class="bench-slot empty"><span>＋</span><small>空后备位</small></div>');
+    return '<section class="player-panel ' + color + (isCurrent ? ' is-current' : '') + '" data-player="' + index + '">' +
+      '<div class="panel-head">' +
+      '<div class="player-title"><span class="player-dot"></span>' + esc(p.name) +
+      (isCurrent ? '<span class="current-tag">当前行动</span>' : '') + '</div>' +
+      '<div class="panel-meta">' +
+      '<span class="score-pill">🏆 ' + p.score + ' / 3</span>' +
+      '<span class="meta-item">手牌 ' + p.hand.length + '</span>' +
+      '<span class="meta-item">道具 ' + p.itemsUsedThisTurn + '/' + Math.min(2, p.itemsAllowedNextTurn) + '</span>' +
+      (p.itemsAllowedNextTurn < 2 ? '<span class="meta-item warn-text">本回合道具上限 1</span>' : '') +
+      (p.attackBonusPending ? '<span class="meta-item bonus-text">下次攻击 +10</span>' : '') +
+      (p.healUltimateUsedThisGame ? '<span class="meta-item muted-text">奶粉大招已用</span>' : '') +
+      '</div></div>' +
+      '<div class="field">' +
+      '<div class="active-area">' + activeCardHtml(p.active, index) + '</div>' +
+      '<div class="bench-area"><div class="area-label">后备 · ' + p.bench.length + ' / 3</div>' +
+      '<div class="bench-grid">' + benchHtml + emptySlots.join('') + '</div></div>' +
+      '</div></section>';
+  }
+
+  function handUsability(index) {
+    if (busy) return { ok: false, reason: '正在处理中…' };
+    if (!state || state.result !== 'Ongoing' || state.phase !== 'Action') return { ok: false, reason: '当前阶段不能操作' };
+    const p = state.players[state.currentPlayerIndex];
+    const card = p.hand[index];
+    if (!card) return { ok: false, reason: '没有这张牌' };
+    if (card.category === 'Character') {
+      if (p.bench.length >= 3) return { ok: false, reason: '后备已满（最多 3 个）' };
+      return { ok: true, reason: '' };
+    }
+    const u = E.itemUsability(state, index);
+    return { ok: u.ok, reason: u.reason };
+  }
+
+  function handCardHtml(card, index) {
+    const u = handUsability(index);
+    const isChar = card.category === 'Character';
+    const d = isChar ? CHAR[card.characterType] : ITEMS[card.itemType];
+    const desc = isChar ? '部署到后备' : ITEMS[card.itemType].desc;
+    return '<button class="hand-card ' + (isChar ? 'is-char' : 'is-item') + (u.ok ? '' : ' is-disabled') + '" ' +
+      'data-action="hand" data-index="' + index + '" aria-disabled="' + (u.ok ? 'false' : 'true') + '" title="' + esc(u.ok ? '点击使用' : u.reason) + '">' +
+      '<span class="hand-icon">' + d.icon + '</span>' +
+      '<span class="hand-text"><span class="hand-name">' + esc(d.name) + '</span>' +
+      '<span class="hand-sub">' + (isChar ? '角色牌 · 点击部署' : ITEMS[card.itemType].short + ' · 点击使用') + '</span>' +
+      '<span class="hand-desc">' + esc(desc) + '</span>' +
+      (u.ok ? '' : '<span class="hand-reason">' + esc(u.reason) + '</span>') + '</span></button>';
+  }
+
+  function gameTopbarHtml() {
+    const cur = state.players[state.currentPlayerIndex];
+    return '<header class="game-topbar">' +
+      '<div class="brand-inline"><span class="brand-frog">🐸</span><span class="brand-text">奶家人</span><span class="brand-sub">情绪羁绊卡牌对战</span></div>' +
+      '<div class="turn-banner"><span class="turn-num">第 <b>' + state.turnNumber + '</b> 回合</span>' +
+      '<span class="turn-who ' + (state.currentPlayerIndex === 0 ? 'blue' : 'orange') + '">' + esc(cur.name) + ' 行动</span>' +
+      (state.firstTurn ? '<span class="turn-note">先手首回合</span>' : '') + '</div>' +
+      '<div class="top-actions">' +
+      '<button class="btn small ghost" data-action="save">💾 保存进度</button>' +
+      '<button class="btn small ghost" data-action="show-rules">📖 规则</button>' +
+      '<button class="btn small ghost" data-action="show-stats-modal">🏆 成就</button>' +
+      '<button class="btn small ghost" data-action="home">⌂ 返回首页</button>' +
+      '</div></header>';
+  }
+
+  function renderGame() {
+    if (!state) return;
+    const screen = $('#screen-game');
+    if (!screen) return;
+    const cur = state.currentPlayerIndex;
+    const p = state.players[cur];
+    const basic = E.canBasicAttack(state, cur);
+    const ult = E.canUseUltimate(state, cur);
+    const awaken = E.canAwaken(state, cur);
+    const basicReason = busy ? '正在处理中…' : basic.reason;
+    const ultReason = busy ? '正在处理中…' : ult.reason;
+    const awakenReason = busy ? '正在处理中…' : awaken.reason;
+
+    const hints = [];
+    if (state.firstTurn) hints.push('先手首回合：跳过抽牌与攻击，仍可部署、使用道具、分配元气。');
+    else {
+      if (!basic.ok) hints.push('普攻：' + basic.reason);
+      if (!ult.ok) hints.push('大招：' + ult.reason);
+      if (!awaken.ok) hints.push('觉醒：' + awaken.reason);
+    }
+
+    const handHtml = p.hand.length
+      ? p.hand.map(handCardHtml).join('')
+      : '<div class="empty-hand">手牌空了……</div>';
+
+    const logs = state.logs.slice(-80);
+    const logHtml = logs.length
+      ? logs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('')
+      : '<p class="log-empty">对局开始，祝你好运。</p>';
+
+    const activeDef = CHAR[p.active.type];
+
+    screen.innerHTML =
+      gameTopbarHtml() +
+      '<div class="boards">' + playerPanelHtml(0) + playerPanelHtml(1) + '</div>' +
+      '<section class="log-panel"><div class="log-head"><span>行动记录</span><span class="log-sub">最新消息在下方</span></div>' +
+      '<div class="log-scroll" id="log-scroll">' + logHtml + '</div></section>' +
+      '<section class="hand-dock">' +
+      '<div class="hand-head"><div class="hand-title-row"><span class="hand-title">' + esc(p.name) + ' 的手牌</span>' +
+      '<span class="hand-note">每回合最多 2 张道具 · 同名道具最多 1 张</span></div>' +
+      '<div class="action-buttons">' +
+      '<button class="btn action-btn basic" data-action="basic" ' + (!basic.ok || busy ? 'disabled' : '') + ' title="' + esc(basicReason) + '">⚔️ 普攻 <small>' + E.basicAttackDamage(p.active.type) + '</small></button>' +
+      '<button class="btn action-btn ultimate" data-action="ultimate" ' + (!ult.ok || busy ? 'disabled' : '') + ' title="' + esc(ultReason) + '">💥 大招 <small>' + E.ultimateEnergyCost(p.active.type) + '⚡</small></button>' +
+      '<button class="btn action-btn awaken" data-action="awaken" ' + (!awaken.ok || busy ? 'disabled' : '') + ' title="' + esc(awakenReason) + '">✨ 觉醒</button>' +
+      '<button class="btn action-btn end" data-action="end-turn" ' + (busy ? 'disabled' : '') + '>⏭️ 结束回合</button>' +
+      '</div></div>' +
+      '<div class="hand-cards">' + handHtml + '</div>' +
+      '<div class="action-hints">' +
+      (hints.length ? hints.map(function (h) { return '<span class="hint">' + esc(h) + '</span>'; }).join('') :
+        '<span class="hint ok">当前主战 ' + esc(activeDef.name) + ' 可以行动：普攻 / 大招 / 觉醒 / 结束回合。</span>') +
+      '</div></section>';
+
+    const logScroll = $('#log-scroll', screen);
+    if (logScroll) logScroll.scrollTop = logScroll.scrollHeight;
+  }
+
+  // ── 首页 / 战绩页面 ───────────────────────────────────────
+  function renderHome() {
+    stats = loadStats();
+    homeSave = loadSave();
+    const achs = E.buildAchievements(stats);
+    const unlocked = achs.filter(function (a) { return a.unlocked; }).length;
+    const saveInfo = homeSave
+      ? '第 ' + homeSave.state.turnNumber + ' 回合 · ' + esc(homeSave.state.players[homeSave.state.currentPlayerIndex].name) + ' 行动 · 比分 ' +
+        homeSave.state.players[0].score + ' : ' + homeSave.state.players[1].score
+      : '';
+    const screen = $('#screen-home');
+    screen.innerHTML =
+      '<div class="home-shell">' +
+      '<div class="home-topline"><span class="pill">🐸 C++17 课程设计 · 网页版</span><span class="pill soft">数据仅保存在本机浏览器</span></div>' +
+      '<section class="hero">' +
+      '<div class="hero-deco" aria-hidden="true">' +
+      '<span class="float-card c1">🐸</span><span class="float-card c2">🐭</span><span class="float-card c3">🍼</span>' +
+      '<span class="float-card c4">🥚</span><span class="float-card c5">🥛</span><span class="float-card c6">👑</span>' +
+      '</div>' +
+      '<div class="hero-copy">' +
+      '<h1>奶家人<span>情绪羁绊</span><br>卡牌对战</h1>' +
+      '<p class="hero-sub">双人本地对战 · 六名角色 · 八种道具 · 情绪 / 元气 / 护盾</p>' +
+      '<p class="hero-desc">先得 3 分者获胜。管理好情绪，攒够元气，在对手绷不住之前把他击倒！</p>' +
+      '<div class="hero-actions">' +
+      '<button class="btn primary big" data-action="new-game">开始新对局</button>' +
+      (homeSave ? '<button class="btn secondary big continue-btn" data-action="continue">继续上次对局<small>' + saveInfo + '</small></button>' : '') +
+      '<button class="btn ghost big" data-action="show-stats">🏆 成就与战绩</button>' +
+      '<button class="btn ghost big" data-action="show-rules">📖 玩法说明</button>' +
+      '</div>' +
+      '<div class="hero-mini">' +
+      '<div><b>' + stats.totalMatches + '</b><span>总对局</span></div>' +
+      '<div><b>' + (stats.wins[0] + stats.wins[1]) + '</b><span>已分胜负</span></div>' +
+      '<div><b>' + unlocked + ' / ' + achs.length + '</b><span>成就解锁</span></div>' +
+      '<div><b>' + stats.maxStreak + '</b><span>最高连胜</span></div>' +
+      '</div>' +
+      '</div></section>' +
+      '<section class="home-features">' +
+      '<div class="feature"><span>🎭</span><h3>情绪三档</h3><p>低落 −10、平稳、亢奋 +10；亢奋攻击后情绪会下降。</p></div>' +
+      '<div class="feature"><span>⚡</span><h3>元气解锁</h3><p>首次获得元气永久解锁普攻；攒 2~3 点释放大招。</p></div>' +
+      '<div class="feature"><span>🛡️</span><h3>护盾与换位</h3><p>护盾吸收伤害；换位、撤退、觉醒、接替让战局翻盘。</p></div>' +
+      '<div class="feature"><span>🏆</span><h3>14 项成就</h3><p>单局统计 + 历史累计，三连胜、奶笑、爱喝奶等成就等你解锁。</p></div>' +
+      '</section>' +
+      '<p class="home-foot">数据存在浏览器 localStorage：对局存档和战绩只在这台电脑的这个浏览器中，不会上传。' +
+      (safeGet(STATS_KEY) || homeSave ? '' : '') + '</p>' +
+      '</div>';
+    showScreen('home');
+  }
+
+  function statEmotionText(c) { return emotionLabel(c); }
+
+  function statsContentHtml(options) {
+    const opts = options || {};
+    const achs = E.buildAchievements(stats);
+    const unlocked = achs.filter(function (a) { return a.unlocked; }).length;
+    const decided = stats.wins[0] + stats.wins[1];
+    const winRate = stats.totalMatches > 0 ? Math.round(decided * 100 / stats.totalMatches) : 0;
+    const charRows = CHAR_ORDER.map(function (type, i) {
+      const d = CHAR[type];
+      return '<div class="mini-row"><span class="mini-icon">' + d.icon + '</span><span class="mini-name">' + esc(d.name) + '</span>' +
+        '<span class="mini-num">出场 ' + stats.characterUsed[i] + '</span><span class="mini-num">击倒 ' + stats.characterKnocked[i] + '</span></div>';
+    }).join('');
+    const itemRows = ITEM_ORDER.map(function (type, i) {
+      const d = ITEMS[type];
+      return '<div class="mini-row"><span class="mini-icon">' + d.icon + '</span><span class="mini-name">' + esc(d.short) + '</span>' +
+        '<span class="mini-num">' + stats.itemUsed[i] + ' 次</span></div>';
+    }).join('');
+    const achHtml = achs.map(function (a) {
+      const pct = a.target > 0 ? Math.min(100, Math.round(a.progress / a.target * 100)) : 0;
+      return '<div class="ach-card' + (a.unlocked ? ' unlocked' : '') + '">' +
+        '<div class="ach-top"><span class="ach-mark">' + (a.unlocked ? '★' : '☆') + '</span>' +
+        '<span class="ach-name">' + esc(a.name) + '</span></div>' +
+        '<p class="ach-desc">' + esc(a.desc) + '</p>' +
+        '<div class="ach-progress"><div class="ach-bar"><span style="width:' + pct + '%"></span></div>' +
+        '<span class="ach-count">' + (a.unlocked ? '已解锁' : Math.min(a.progress, a.target) + ' / ' + a.target) + '</span></div>' +
+        '</div>';
+    }).join('');
+    return '<div class="stats-content">' +
+      '<div class="stats-summary">' +
+      '<div class="stat-card"><b>' + stats.totalMatches + '</b><span>总对局</span></div>' +
+      '<div class="stat-card"><b>' + stats.wins[0] + ' / ' + stats.wins[1] + '</b><span>憋笑派 / 大笑派胜</span></div>' +
+      '<div class="stat-card"><b>' + stats.draws + '</b><span>平局</span></div>' +
+      '<div class="stat-card"><b>' + winRate + '%</b><span>已分胜负占比</span></div>' +
+      '<div class="stat-card"><b>' + stats.maxStreak + '</b><span>最高连胜</span></div>' +
+      '<div class="stat-card"><b>' + stats.longestTurns + '</b><span>最长回合</span></div>' +
+      '<div class="stat-card"><b>' + stats.maxDamage + '</b><span>最高单次伤害</span></div>' +
+      '<div class="stat-card"><b>' + stats.awakenings + '</b><span>觉醒次数</span></div>' +
+      '</div>' +
+      '<div class="stats-panels">' +
+      '<div class="stats-panel"><h3>角色出场 / 击倒</h3>' + charRows + '</div>' +
+      '<div class="stats-panel"><h3>道具使用统计</h3>' + itemRows + '</div>' +
+      '</div>' +
+      '<div class="ach-head"><h3>成就进度</h3><span class="ach-total">已解锁 ' + unlocked + ' / ' + achs.length + '</span></div>' +
+      '<div class="ach-grid">' + achHtml + '</div>' +
+      '<p class="local-note">💾 战绩与成就保存在浏览器 localStorage（键名 ' + STATS_KEY + '）；刷新或关闭浏览器后仍保留。删除本地数据会清空统计和存档。</p>' +
+      '</div>';
+  }
+
+  function showStatsScreen() {
+    stats = loadStats();
+    const screen = $('#screen-stats');
+    screen.innerHTML = '<div class="stats-shell">' +
+      '<header class="stats-topbar"><button class="btn ghost" data-action="home">← 返回首页</button>' +
+      '<div class="stats-title"><span>🏆</span><h1>成就与战绩</h1></div>' +
+      '<button class="btn danger ghost" data-action="reset-data">清空本地数据</button></header>' +
+      statsContentHtml() + '</div>';
+    showScreen('stats');
+    window.scrollTo(0, 0);
+  }
+
+  function showStatsModal() {
+    openModal('<div class="modal-head"><h2>🏆 成就与战绩</h2><p>游戏进度已自动保存在本地</p></div>' +
+      '<div class="stats-modal-body">' + statsContentHtml() + '</div>' +
+      '<div class="modal-actions"><button class="btn primary" id="stats-close">继续对战</button></div>', {
+      dismissible: true,
+      className: 'stats-modal-root',
+      cardClass: 'modal-wide modal-tall',
+      onMount: function (card, close) {
+        card.querySelector('#stats-close').addEventListener('click', function () { close(null); });
+      }
+    });
+  }
+
+  // ── 规则说明 ─────────────────────────────────────────────
+  function showRulesModal() {
+    const charRows = CHAR_ORDER.map(function (type) {
+      const d = CHAR[type];
+      return '<tr><td>' + d.icon + ' ' + esc(d.name) + '</td><td>' + d.hp + '</td><td>' + (d.fixed ? '固定 ' + d.emotion : d.emotion) +
+        '</td><td>' + d.basic + '</td><td>' + esc(d.passive) + '</td></tr>';
+    }).join('');
+    const itemRows = ITEM_ORDER.map(function (type) {
+      const d = ITEMS[type];
+      return '<tr><td>' + d.icon + ' ' + esc(d.name) + '</td><td>' + d.count + '</td><td>' + esc(d.desc) + '</td></tr>';
+    }).join('');
+    const html = '<div class="modal-head"><h2>📖 玩法说明</h2><p>先得 3 分者获胜；主战倒下且没有后备可接替也判负。</p></div>' +
+      '<div class="rules-body">' +
+      '<h3>一、开局</h3><p>双方各有 5 名基础角色：随机 1 名主战、1 名后备，其余 3 张角色牌直接进入手牌；牌库为 24 张道具，起手抽 4 张。双方主战不同名，随机决定先手。</p>' +
+      '<h3>二、回合流程</h3><ol>' +
+      '<li><b>回合开始：</b>清除到期护盾；非先手首回合抽 2 张道具；选择一名己方角色获得 1 点元气（0 放弃）；处理奶粉后备被动。</li>' +
+      '<li><b>操作阶段：</b>可部署角色、使用道具（每回合最多 2 张、同名最多 1 张）、满足条件时觉醒；这些不消耗主战行动。</li>' +
+      '<li><b>主战行动：</b>每回合一次，普攻、大招或结束回合；先手首回合跳过抽牌和攻击。普攻/大招结算后回合结束。</li>' +
+      '<li><b>回合结束：</b>后备情绪向 50 靠近 5 点；重置道具次数和回合标记；换对手行动。</li></ol>' +
+      '<h3>三、情绪（0~100）</h3><p>低落（0~30）：攻击敌方主战伤害 −10；平稳（31~70）：正常；亢奋（71~100）：伤害 +10，攻击结算后自身情绪 −15。奶粉、西格玛奶蛙情绪固定，忽略一切情绪变化与修正。</p>' +
+      '<h3>四、元气与护盾</h3><p>每回合开始分配 1 点元气（每角色最多 3 点）；角色首次获得元气后永久解锁普攻。大招消耗 2 点（西格玛 3 点）。护盾先吸收伤害，重复获得取较高值，持续到持有者下个己方回合开始。</p>' +
+      '<h3>五、角色</h3><table class="rules-table"><thead><tr><th>角色</th><th>HP</th><th>初始情绪</th><th>普攻</th><th>被动 / 大招</th></tr></thead><tbody>' + charRows + '</tbody></table>' +
+      '<h3>六、道具</h3><table class="rules-table"><thead><tr><th>道具</th><th>数量</th><th>效果</th></tr></thead><tbody>' + itemRows + '</tbody></table>' +
+      '<h3>七、觉醒与胜负</h3><p>主战奶蛙已经攻击过、且己方落后至少 1 分时，每方每局一次免费觉醒为西格玛奶蛙（不消耗元气、不结束回合、保留已受伤害与状态；觉醒当回合不能放大招）。每击倒一名角色得 1 分，先到 3 分获胜；同一结算后双方同时满足胜利条件判平局。</p>' +
+      '<h3>八、本地数据</h3><p>对局进行中会自动保存到浏览器 localStorage，首页可“继续上次对局”；每局结束会更新历史战绩、成就和连胜。数据只保存在本机浏览器，不会上传服务器。</p>' +
+      '</div>' +
+      '<div class="modal-actions"><button class="btn primary" id="rules-close">开始游戏</button></div>';
+    openModal(html, {
+      dismissible: true,
+      cardClass: 'modal-wide modal-tall',
+      onMount: function (card, close) {
+        card.querySelector('#rules-close').addEventListener('click', function () { close(null); });
+      }
+    });
+  }
+
+  // ── 结果弹窗 / 结束 ──────────────────────────────────────
+  function showResultModal(result, finalState) {
+    const res = finalState.result;
+    let title;
+    let icon;
+    let color = '';
+    if (res === 'Draw') { title = '双方平局！'; icon = '🤝'; }
+    else {
+      const winner = res === 'PlayerAWin' ? 0 : 1;
+      title = finalState.players[winner].name + ' 获胜！';
+      icon = '🏆';
+      color = winner === 0 ? 'blue' : 'orange';
+    }
+    const s = result.summary || {};
+    const newAch = result.newAchievements || [];
+    const html = '<div class="result-modal ' + color + '">' +
+      '<div class="result-icon">' + icon + '</div>' +
+      '<h2>' + esc(title) + '</h2>' +
+      '<div class="result-score"><span class="score-blue">憋笑派 ' + finalState.players[0].score + '</span><span class="colon">:</span><span class="score-orange">' + finalState.players[1].score + ' 大笑派</span></div>' +
+      '<div class="result-summary">' +
+      '<div><b>' + (s.turns || 0) + '</b><span>回合</span></div>' +
+      '<div><b>' + (s.maxDamage || 0) + '</b><span>最高单次伤害</span></div>' +
+      '<div><b>' + (s.items || 0) + '</b><span>使用道具</span></div>' +
+      '<div><b>' + (s.awakenings || 0) + '</b><span>觉醒次数</span></div>' +
+      '</div>' +
+      (newAch.length
+        ? '<div class="new-ach"><h3>🎉 新解锁成就</h3>' + newAch.map(function (a) {
+          return '<div class="new-ach-item"><b>' + esc(a.name) + '</b><span>' + esc(a.desc) + '</span></div>';
+        }).join('') + '</div>'
+        : '<p class="muted result-muted">本局没有新解锁成就，继续加油～</p>') +
+      '<div class="modal-actions"><button class="btn primary" id="res-again">再来一局</button>' +
+      '<button class="btn secondary" id="res-stats">查看成就与战绩</button>' +
+      '<button class="btn ghost" id="res-home">返回首页</button></div></div>';
+    return openModal(html, {
+      dismissible: false,
+      className: 'result-root',
+      onMount: function (card, close) {
+        card.querySelector('#res-again').addEventListener('click', function () { close('again'); });
+        card.querySelector('#res-stats').addEventListener('click', function () { close('stats'); });
+        card.querySelector('#res-home').addEventListener('click', function () { close('home'); });
+      }
+    });
+  }
+
+  async function finishGame() {
+    if (!match || !match.active) { showHome(); return; }
+    const result = E.statsFinishMatch(stats, match, state);
+    persistStats();
+    safeRemove(SAVE_KEY);
+    const finalState = state;
+    match = null;
+    renderGame();
+    const action = await showResultModal(result, finalState);
+    busy = false;
+    if (action === 'again') {
+      state = null;
+      await startNewGame(true);
+    } else if (action === 'stats') {
+      state = null;
+      showStatsScreen();
+    } else {
+      state = null;
+      showHome();
+    }
+  }
+
+  // ── 对局流程 ─────────────────────────────────────────────
+  async function beginTurnFlow() {
+    await showHandover(state.currentPlayerIndex, '第 ' + state.turnNumber + ' 回合 · 请把屏幕交给 ' + state.players[state.currentPlayerIndex].name);
+    renderGame();
+    const player = state.players[state.currentPlayerIndex];
+    state.phase = 'TurnStart';
+    state.mainActionUsedThisTurn = false;
+    E.expireShieldsAtTurnStart(player, state.turnNumber);
+    E.pushLog(state, '第 ' + state.turnNumber + ' 回合，' + player.name + ' 行动。');
+    if (state.firstTurn) {
+      E.pushLog(state, '先手首回合跳过抽牌和攻击。');
+    } else {
+      const before = E.deepClone(state);
+      const draw = E.drawCards(state, state.currentPlayerIndex, 2);
+      if (draw.amount > 0) E.statsRecordAction(match, before, state, 'Draw');
+    }
+    renderGame();
+
+    // 分配元气（可放弃）
+    const choice = await pickCharacterModal({
+      playerIndex: state.currentPlayerIndex,
+      mode: 'energy',
+      title: '分配 1 点元气',
+      subtitle: '为一名己方角色贴 1 点元气；首次获得元气会永久解锁普攻。',
+      allowCancel: true,
+      cancelLabel: '放弃分配'
+    });
+    if (choice !== null) {
+      const before = E.deepClone(state);
+      const r = E.assignEnergy(state, state.currentPlayerIndex, choice);
+      if (r.success) E.statsRecordAction(match, before, state, 'Energy');
+    }
+    E.completeTurnStart(state, state.currentPlayerIndex);
+    state.phase = 'Action';
+    autoSave();
+    renderGame();
+  }
+
+  async function startNewGame(force) {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!force) {
+        const saved = loadSave();
+        if (saved) {
+          const ok = await showConfirm('开始新对局', '当前有一局未完成的存档，开始新对局会覆盖它。确定要继续吗？', '开始新对局', '取消');
+          if (!ok) return;
+        }
+      }
+      state = E.createNewGame();
+      match = E.createMatchTracker();
+      E.statsBeginMatch(match, state, true);
+      showScreen('game');
+      renderGame();
+      await beginTurnFlow();
+    } catch (err) {
+      console.error(err);
+      toast('开局出错：' + err.message, 'error');
+    } finally {
+      busy = false;
+      if (state) renderGame();
+    }
+  }
+
+  async function continueGame() {
+    if (busy) return;
+    const data = loadSave();
+    if (!data) { toast('没有可继续的存档', 'warn'); renderHome(); return; }
+    busy = true;
+    try {
+      state = data.state;
+      match = restoreMatch(data.match);
+      showScreen('game');
+      renderGame();
+      await showHandover(state.currentPlayerIndex, '继续上次对局 · 第 ' + state.turnNumber + ' 回合');
+      busy = false;
+      renderGame();
+    } catch (err) {
+      console.error(err);
+      toast('读取存档失败：' + err.message, 'error');
+      state = null;
+      match = null;
+      showHome();
+    } finally {
+      busy = false;
+    }
+  }
+
+  // 主战行动后的公共收尾：豆奶弃牌、击倒接替、奶鼠撤退、回合结束
+  async function finishMainActionFlow(result, before, kind, enemyHpBefore) {
+    E.statsRecordAction(match, before, state, kind);
+    state.mainActionUsedThisTurn = true;
+    const current = state.currentPlayerIndex;
+    const enemyIndex = 1 - current;
+    const enemy = state.players[enemyIndex];
+
+    // 豆奶亢奋普攻：对手选一张道具放回牌库底
+    if (result.requiresHandDiscard && enemy.hand.some(function (c) { return c.category === 'Item'; })) {
+      await showHandover(enemyIndex, '豆奶的亢奋效果：请选择一张手牌道具放回牌库底');
+      renderGame();
+      const handIndex = await pickItemFromHand(enemyIndex, {
+        title: '选择一张道具放回牌库底',
+        subtitle: '该牌会放到牌库最底部（最后才会被抽到）。',
+        allowCancel: false
+      });
+      if (handIndex !== null && enemy.hand[handIndex]) {
+        const card = enemy.hand[handIndex];
+        enemy.hand.splice(handIndex, 1);
+        enemy.deck.unshift(card);
+        E.pushLog(state, enemy.name + ' 将一张手牌道具放回了牌库底。');
+        renderGame();
+      }
+    }
+
+    // 在击倒结算前判断敌方奶鼠是否能撤退（与 C++ 版顺序一致）
+    const enemyMouseCanRetreat = enemy.active.hp < enemyHpBefore && E.canMilkMouseRetreat(enemy);
+
+    // 击倒移除、计分、判胜（用本次攻击前的快照统计被击倒角色）
+    const info = E.removeDefeated(state);
+    if (info.scoreChanged) E.statsRecordAction(match, before, state, 'Knockout', -1);
+    if (info.gameOver) { await finishGame(); return; }
+
+    // 主战倒下的一方选择接替
+    for (const p of info.needReplacement) {
+      await handleReplacement(p);
+    }
+    if (state.result !== 'Ongoing') { await finishGame(); return; }
+
+    // 敌方奶鼠撤退：主战受伤掉血后、情绪 ≤30 时可选择与后备交换
+    if (enemyMouseCanRetreat && enemy.bench.length > 0) {
+      await showHandover(enemyIndex, enemy.name + ' 的主战奶鼠可以撤退');
+      renderGame();
+      const options = [];
+      enemy.bench.forEach(function (c, i) {
+        const allowed = E.isAlive(c) && E.canBecomeMain(state, enemyIndex, c.type, false);
+        options.push({
+          label: '与后备 ' + (i + 1) + ' · ' + CHAR[c.type].name + ' 换位',
+          sub: 'HP ' + c.hp + '/' + c.maxHp + ' · 元气 ' + c.energy + '/3',
+          icon: CHAR[c.type].icon,
+          value: i + 1,
+          disabled: !allowed,
+          reason: allowed ? '' : '不能换成与对方主战同名的角色',
+          accent: c.type
+        });
+      });
+      const choice = await pickOptionModal({
+        title: '奶鼠可以撤退',
+        subtitle: enemy.name + ' 的主战奶鼠受伤后情绪 ≤30，可以钻回草丛与后备交换。要撤退吗？',
+        options: options,
+        allowCancel: true,
+        cancelLabel: '留在场上'
+      });
+      if (choice !== null && choice > 0) {
+        const beforeRetreat = E.deepClone(state);
+        const r = E.milkMouseRetreat(state, enemyIndex, choice - 1);
+        E.pushLog(state, r.message);
+        if (r.success) {
+          E.onBecameMain(state, enemyIndex, E.nextOwnTurn(state, enemyIndex));
+          E.statsRecordAction(match, beforeRetreat, state, 'Switch');
+        }
+        renderGame();
+      }
+    }
+
+    if (state.result !== 'Ongoing') { await finishGame(); return; }
+    E.endTurn(state);
+    await beginTurnFlow();
+  }
+
+  async function handleReplacement(playerIndex) {
+    const player = state.players[playerIndex];
+    await showHandover(playerIndex, player.name + ' 的主战倒下了，请选择接替的后备');
+    renderGame();
+    const choice = await pickCharacterModal({
+      playerIndex: playerIndex,
+      onlyBench: true,
+      mode: 'forced',
+      title: '选择接替主战的后备',
+      subtitle: '击倒接替优先不同名角色；没有其他存活后备时才允许同名接替。',
+      allowCancel: false
+    });
+    if (choice === null || choice <= 0) return;
+    const before = E.deepClone(state);
+    const r = E.replaceMainWithBench(state, playerIndex, choice - 1, E.nextOwnTurn(state, playerIndex));
+    E.pushLog(state, r.message);
+    if (r.success) E.statsRecordAction(match, before, state, 'Switch');
+    renderGame();
+  }
+
+  function checkUsabilityOrToast(index) {
+    const u = handUsability(index);
+    if (!u.ok) { toast(u.reason, 'warn'); return false; }
+    return true;
+  }
+
+  async function doDeploy(index) {
+    if (busy) return;
+    busy = true;
+    try {
+      const before = E.deepClone(state);
+      const r = E.deployCharacter(state, state.currentPlayerIndex, index);
+      if (r.success) {
+        E.statsRecordAction(match, before, state, 'Deploy');
+        autoSave();
+      } else {
+        toast(r.message, 'warn');
+      }
+      renderGame();
+    } finally {
+      busy = false;
+      renderGame();
+    }
+  }
+
+  async function doBasicAttack() {
+    if (busy) return;
+    const cur = state.currentPlayerIndex;
+    const check = E.canBasicAttack(state, cur);
+    if (!check.ok) { toast(check.reason, 'warn'); return; }
+    busy = true;
+    try {
+      const enemy = state.players[1 - cur];
+      const enemyHpBefore = enemy.active.hp;
+      const before = E.deepClone(state);
+      const r = E.performBasicAttack(state, cur);
+      renderGame();
+      if (!r.success) { toast(r.message, 'warn'); return; }
+      await finishMainActionFlow(r, before, 'Attack', enemyHpBefore);
+    } catch (err) {
+      console.error(err);
+      toast('攻击结算出错：' + err.message, 'error');
+    } finally {
+      busy = false;
+      if (state) renderGame();
+    }
+  }
+
+  async function chooseUltimateTargets() {
+    const cur = state.currentPlayerIndex;
+    const owner = state.players[cur];
+    const enemy = state.players[1 - cur];
+    const type = owner.active.type;
+    const choice = {};
+    if (type === 'MilkMouse') {
+      const benchTargets = enemy.bench.filter(E.isAlive);
+      if (benchTargets.length > 0) {
+        const sel = await pickCharacterModal({
+          playerIndex: 1 - cur,
+          onlyBench: true,
+          mode: 'target',
+          title: '选择蹦跳偷袭的敌方后备目标',
+          subtitle: '敌方主战固定受到 25 点伤害，指定后备受到 15 点固定伤害。',
+          allowCancel: true
+        });
+        if (sel === null) return null;
+        choice.mouseBench = sel - 1;
+      } else {
+        choice.mouseBench = null;
+      }
+    } else if (type === 'MilkPink') {
+      if (owner.healUltimateUsedThisGame) return {};
+      const first = await pickCharacterModal({
+        playerIndex: cur,
+        mode: 'target',
+        title: '选择第一名治疗目标',
+        subtitle: '至多两名己方在场角色各回复 20 HP；每方每局限用一次。',
+        allowCancel: true
+      });
+      if (first === null) return null;
+      choice.pinkFirst = first;
+      const second = await pickCharacterModal({
+        playerIndex: cur,
+        mode: 'target',
+        excludeIndex: first,
+        title: '选择第二名治疗目标',
+        subtitle: '可以再选一名不同的己方角色；也可以只治疗一名。',
+        allowCancel: true,
+        cancelLabel: '只治疗一名'
+      });
+      choice.pinkSecond = second === null ? null : second;
+    }
+    return choice;
+  }
+
+  async function doUltimate() {
+    if (busy) return;
+    const cur = state.currentPlayerIndex;
+    const check = E.canUseUltimate(state, cur);
+    if (!check.ok) { toast(check.reason, 'warn'); return; }
+    busy = true;
+    try {
+      const choice = await chooseUltimateTargets();
+      if (choice === null) { busy = false; renderGame(); return; }
+      const enemy = state.players[1 - cur];
+      const enemyHpBefore = enemy.active.hp;
+      const before = E.deepClone(state);
+      const r = E.performUltimate(state, cur, choice);
+      renderGame();
+      if (!r.success) { toast(r.message, 'warn'); return; }
+      await finishMainActionFlow(r, before, 'Ultimate', enemyHpBefore);
+    } catch (err) {
+      console.error(err);
+      toast('大招结算出错：' + err.message, 'error');
+    } finally {
+      busy = false;
+      if (state) renderGame();
+    }
+  }
+
+  async function doAwaken() {
+    if (busy) return;
+    const cur = state.currentPlayerIndex;
+    const check = E.canAwaken(state, cur);
+    if (!check.ok) { toast(check.reason, 'warn'); return; }
+    busy = true;
+    try {
+      const before = E.deepClone(state);
+      const r = E.performAwaken(state, cur);
+      if (r.success) {
+        E.statsRecordAction(match, before, state, 'Evolve');
+        autoSave();
+        toast('奶蛙觉醒！本回合不能使用大招。', 'success');
+      } else {
+        toast(r.message, 'warn');
+      }
+      renderGame();
+    } finally {
+      busy = false;
+      renderGame();
+    }
+  }
+
+  async function doEndTurn() {
+    if (busy || !state || state.phase !== 'Action') return;
+    busy = true;
+    try {
+      E.endTurn(state);
+      await beginTurnFlow();
+    } catch (err) {
+      console.error(err);
+      toast('结束回合出错：' + err.message, 'error');
+    } finally {
+      busy = false;
+      if (state) renderGame();
+    }
+  }
+
+  async function chooseItemTarget(type) {
+    const cur = state.currentPlayerIndex;
+    if (type === 'MilkTea' || type === 'Hug') {
+      const sel = await pickCharacterModal({
+        playerIndex: cur,
+        mode: 'target',
+        title: '选择己方道具目标',
+        subtitle: type === 'Hug' ? '回复 10 HP，情绪向 60 靠近最多 15。' : '情绪 +25。',
+        allowCancel: true
+      });
+      return sel === null ? null : { targetIndex: sel };
+    }
+    if (type === 'MilkPoop') {
+      const sel = await pickCharacterModal({
+        playerIndex: 1 - cur,
+        mode: 'target',
+        title: '选择敌方道具目标',
+        subtitle: '敌方一名角色情绪 -20（固定情绪角色忽略变化）。',
+        allowCancel: true
+      });
+      return sel === null ? null : { targetIndex: sel };
+    }
+    if (type === 'SwitchMain') {
+      const sel = await pickCharacterModal({
+        playerIndex: cur,
+        onlyBench: true,
+        mode: 'becoming',
+        title: '选择换上场上的后备',
+        subtitle: '不能主动换成与对方主战同名的角色。',
+        allowCancel: true
+      });
+      return sel === null ? null : { targetIndex: sel };
+    }
+    return {};
+  }
+
+  async function doItem(index) {
+    if (busy) return;
+    if (!checkUsabilityOrToast(index)) return;
+    busy = true;
+    try {
+      const cur = state.currentPlayerIndex;
+      const player = state.players[cur];
+      const card = player.hand[index];
+      const type = card.itemType;
+
+      if (type === 'Reorganize') {
+        const ownerUid = card.instanceId;
+        const returned = [[], []];
+        for (let p = 0; p < 2; ++p) {
+          await showHandover(p, p === cur ? '选择要洗回牌库的手牌道具' : state.players[p].name + ' 请选择要洗回牌库的道具');
+          renderGame();
+          const uids = await pickReturnCards(p, p === cur ? ownerUid : null, 2);
+          if (uids === null) {
+            if (p === cur) { renderGame(); return; }
+            await showHandover(cur, '已取消重新组织，请回到 ' + state.players[cur].name);
+            renderGame();
+            return;
+          }
+          returned[p] = uids;
+        }
+        if (state.currentPlayerIndex === 0) {
+          await showHandover(cur, '双方已选好，请回到 ' + state.players[cur].name);
+          renderGame();
+        }
+        const ok = await showConfirm('使用道具', '双方已选好要洗回的道具，要使用「抱歉，我重新组织一下」吗？', '确认使用', '取消');
+        if (!ok) { renderGame(); return; }
+        const before = E.deepClone(state);
+        const r = E.useItem(state, { handIndex: index, returnedUids: returned });
+        if (!r.success) { toast(r.message, 'warn'); renderGame(); return; }
+        E.statsRecordAction(match, before, state, 'Item', ITEM_ORDER.indexOf(type));
+        autoSave();
+        renderGame();
+        return;
+      }
+
+      const target = await chooseItemTarget(type);
+      if (target === null) { renderGame(); return; }
+      const before = E.deepClone(state);
+      const choice = Object.assign({ handIndex: index }, target);
+      const r = E.useItem(state, choice);
+      if (!r.success) { toast(r.message, 'warn'); renderGame(); return; }
+      E.statsRecordAction(match, before, state, 'Item', ITEM_ORDER.indexOf(type));
+      autoSave();
+      renderGame();
+    } catch (err) {
+      console.error(err);
+      toast('使用道具出错：' + err.message, 'error');
+    } finally {
+      busy = false;
+      if (state) renderGame();
+    }
+  }
+
+  async function doSave() {
+    if (!state || state.result !== 'Ongoing') return;
+    if (state.phase !== 'Action') { toast('只能在行动阶段保存对局', 'warn'); return; }
+    autoSave();
+    toast('已保存到浏览器本地', 'success');
+  }
+
+  // ── 页面切换 / 点击事件 ──────────────────────────────────
+  function showScreen(name) {
+    ['home', 'game', 'stats'].forEach(function (s) {
+      const el = $('#screen-' + s);
+      if (el) el.classList.toggle('hidden', s !== name);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function showHome() {
+    state = null;
+    match = null;
+    busy = false;
+    renderHome();
+  }
+
+  async function resetLocalData() {
+    const ok = await showConfirm('清空本地数据', '会删除浏览器中保存的对局存档、历史战绩和全部成就进度，且无法恢复。确定清空吗？', '确认清空', '取消');
+    if (!ok) return;
+    safeRemove(STATS_KEY);
+    safeRemove(SAVE_KEY);
+    stats = loadStats();
+    homeSave = null;
+    toast('本地数据已清空', 'success');
+    renderStatsScreen();
+  }
+
+  function onGlobalClick(ev) {
+    const target = ev.target.closest('[data-action]');
+    if (!target) return;
+    if (target.closest('#modal-root')) return;
+    const action = target.dataset.action;
+    if (action === 'new-game') { startNewGame(false); }
+    else if (action === 'continue') { continueGame(); }
+    else if (action === 'show-stats') { showStatsScreen(); }
+    else if (action === 'show-rules') { showRulesModal(); }
+    else if (action === 'home') {
+      if (state && state.result === 'Ongoing') autoSave();
+      showHome();
+    }
+    else if (action === 'show-stats-modal') { showStatsModal(); }
+    else if (action === 'save') { doSave(); }
+    else if (action === 'reset-data') { resetLocalData(); }
+    else if (action === 'hand') {
+      const index = Number(target.dataset.index);
+      if (!state || busy) return;
+      if (!checkUsabilityOrToast(index)) return;
+      const card = state.players[state.currentPlayerIndex].hand[index];
+      if (!card) return;
+      if (card.category === 'Character') doDeploy(index);
+      else doItem(index);
+    }
+    else if (action === 'basic') { doBasicAttack(); }
+    else if (action === 'ultimate') { doUltimate(); }
+    else if (action === 'awaken') { doAwaken(); }
+    else if (action === 'end-turn') { doEndTurn(); }
+  }
+
+  // ── 启动 ─────────────────────────────────────────────────
+  function boot() {
+    stats = loadStats();
+    document.addEventListener('click', onGlobalClick);
+    renderHome();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+  </script>
+</body>
+</html>
