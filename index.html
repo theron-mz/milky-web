@@ -2026,6 +2026,8 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
   const audioPool = {};
   let reactionTimer = null;
   let reactionFrameTimer = null;
+  let reactionToken = 0;
+  let heavyPreloaded = false;
 
   const SAVE_KEY = 'milky_save_v1';
   const STATS_KEY = 'milky_stats_v2';
@@ -2149,8 +2151,29 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
 
   function hideReaction() {
     stopReactionTimers();
+    ++reactionToken;
     const layer = $('#reaction-layer');
     if (layer) { layer.classList.add('hidden'); layer.innerHTML = ''; }
+  }
+
+  function preloadHeavyAssets() {
+    if (heavyPreloaded) return;
+    heavyPreloaded = true;
+    for (const key of Object.keys(ASSET.reactions || {})) {
+      const im = new Image();
+      im.src = ASSET.reactions[key].src;
+    }
+    for (const key of Object.keys(ASSET.sounds || {})) {
+      if (!audioPool[key]) {
+        try {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.src = ASSET.sounds[key];
+          audioPool[key] = a;
+          if (a.load) a.load();
+        } catch (err) {}
+      }
+    }
   }
 
   function reactionSoundKey(type) {
@@ -2165,6 +2188,7 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
   }
 
   // 显示原版反应面板：原版立绘 / 原版雪碧帧动画 + 原版台词
+  // 雪碧帧尚未下载完时先显示原版静态立绘，下载完成后切换到帧动画。
   function showReaction(type, caption, opts) {
     const o = opts || {};
     const layer = $('#reaction-layer');
@@ -2173,46 +2197,56 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
     const meta = ASSET.reactions[safeType];
     const animate = !!meta && o.animate !== false;
     stopReactionTimers();
-    let stageHtml = '';
-    let duration = o.duration || 1800;
-    if (animate) {
-      const rows = Math.ceil(meta.frames / meta.columns);
-      const height = 220;
-      const width = Math.round(height * meta.aspect);
-      stageHtml = '<div class="reaction-sprite" id="reaction-sprite" style="width:' + width + 'px;height:' + height +
-        'px;background-image:url(\'' + meta.src + '\');background-size:' + (meta.columns * 100) + '% ' + (rows * 100) +
-        '%;background-position:0% 0%"></div>';
-      duration = Math.max(duration, (meta.frames - 1) * meta.interval + 650);
-    } else {
-      stageHtml = '<img class="reaction-portrait" src="' + charImg(safeType) + '" alt="' + esc(CHAR[safeType].name) + '">';
-      duration = o.duration || 1800;
-    }
+    const token = ++reactionToken;
+    const stageHtml = '<img class="reaction-portrait" src="' + charImg(safeType) + '" alt="' + esc(CHAR[safeType].name) + '">';
     layer.innerHTML = '<div class="reaction-card">' +
       '<div class="reaction-stage">' + stageHtml + '</div>' +
       '<div class="reaction-name">' + esc(CHAR[safeType].name) + '</div>' +
       '<div class="reaction-caption">' + esc(caption) + '</div>' +
       '</div>';
     layer.classList.remove('hidden');
+    const stage = layer.querySelector('.reaction-stage');
+    const scheduleHide = function (ms) {
+      if (reactionTimer) clearTimeout(reactionTimer);
+      reactionTimer = setTimeout(function () {
+        if (token === reactionToken) hideReaction();
+      }, ms);
+    };
+    // 静态反应：按原版节奏停留；帧动画等图片加载后再按帧数计时
+    scheduleHide(animate ? 5200 : (o.duration || 1800));
     if (animate) {
-      const sprite = layer.querySelector('#reaction-sprite');
-      const rows = Math.ceil(meta.frames / meta.columns);
-      let frame = 0;
-      reactionFrameTimer = setInterval(function () {
-        frame = Math.min(frame + 1, meta.frames - 1);
-        const col = frame % meta.columns;
-        const row = Math.floor(frame / meta.columns);
-        const x = meta.columns > 1 ? (col / (meta.columns - 1)) * 100 : 0;
-        const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
-        if (sprite) sprite.style.backgroundPosition = x + '% ' + y + '%';
-        if (frame >= meta.frames - 1) {
-          clearInterval(reactionFrameTimer);
-          reactionFrameTimer = null;
+      const preload = new Image();
+      preload.onload = function () {
+        if (token !== reactionToken) return;
+        const rows = Math.ceil(meta.frames / meta.columns);
+        const height = 220;
+        const width = Math.round(height * meta.aspect);
+        if (stage) {
+          stage.innerHTML = '<div class="reaction-sprite" id="reaction-sprite" style="width:' + width + 'px;height:' + height +
+            'px;background-image:url(\'' + meta.src + '\');background-size:' + (meta.columns * 100) + '% ' + (rows * 100) +
+            '%;background-position:0% 0%"></div>';
         }
-      }, meta.interval);
+        const sprite = layer.querySelector('#reaction-sprite');
+        let frame = 0;
+        reactionFrameTimer = setInterval(function () {
+          frame = Math.min(frame + 1, meta.frames - 1);
+          const col = frame % meta.columns;
+          const row = Math.floor(frame / meta.columns);
+          const x = meta.columns > 1 ? (col / (meta.columns - 1)) * 100 : 0;
+          const y = rows > 1 ? (row / (rows - 1)) * 100 : 0;
+          if (sprite) sprite.style.backgroundPosition = x + '% ' + y + '%';
+          if (frame >= meta.frames - 1) {
+            clearInterval(reactionFrameTimer);
+            reactionFrameTimer = null;
+          }
+        }, meta.interval);
+        scheduleHide(Math.max((meta.frames - 1) * meta.interval + 650, o.duration || 0));
+      };
+      preload.onerror = function () {};
+      preload.src = meta.src;
     }
     const soundKey = o.sound === false ? null : (o.sound || reactionSoundKey(safeType));
     playSound(soundKey);
-    reactionTimer = setTimeout(hideReaction, duration);
   }
 
   // 普攻 / 大招后的角色反应（对应原版 showCharacterReaction）
@@ -3006,6 +3040,7 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
       match = E.createMatchTracker();
       E.statsBeginMatch(match, state, true);
       hideReaction();
+      preloadHeavyAssets();
       showScreen('game');
       renderGame();
       await beginTurnFlow();
@@ -3027,6 +3062,7 @@ window.MILKY_ASSETS = {"chars": {"MilkFrog": "assets/chars/MilkFrog.webp", "Milk
       state = data.state;
       match = restoreMatch(data.match);
       hideReaction();
+      preloadHeavyAssets();
       showScreen('game');
       renderGame();
       await showHandover(state.currentPlayerIndex, '继续上次对局 · 第 ' + state.turnNumber + ' 回合');
