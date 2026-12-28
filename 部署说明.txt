@@ -1,0 +1,37 @@
+奶家人卡牌对战 · 网页版部署说明
+================================
+
+这个文件夹只有 index.html 一个文件，已是完整可运行的网页版。
+所有数据存在玩家自己的浏览器 localStorage 中，不需要数据库或后端。
+
+一、最简单：直接把 HTML 文件发给别人
+1. 把 index.html 发到微信 / QQ / 邮箱 / U 盘。
+2. 对方用 Edge 或 Chrome 打开即可开始玩。
+3. 每个人的存档、战绩、成就都保存在他自己的浏览器里，互不影响。
+（如果文件名带中文，可以改名为 index.html 或 奶家人卡牌对战.html，不影响运行。）
+
+二、要一个长期可点的链接：Netlify Drop（无需写代码）
+1. 打开 https://app.netlify.com/drop
+2. 把这个“奶家人网页版_部署包”文件夹整个拖进页面。
+3. 等上传完成，Netlify 会给一个 https://xxxx.netlify.app 的网址。
+4. 把这个网址发给别人，手机/电脑都能打开。
+5. 登录 Netlify 账号后可以保留这个网址；不登录通常只能临时使用。
+
+三、要一个永久免费链接：GitHub Pages
+1. 登录 GitHub（例如 theron-mz 账号）。
+2. 新建一个公开仓库，例如 milky-web。
+3. 把本文件夹的 index.html 上传到仓库根目录。
+4. 进入仓库 Settings → Pages：
+   - Source 选 “Deploy from a branch”
+   - Branch 选 main，目录选 / (root)，点 Save。
+5. 等 1~2 分钟，网址为：
+   https://<你的GitHub用户名>.github.io/milky-web/
+6. 这个网址可以长期分享；更新时只需替换 index.html。
+
+四、手机 / 同一 Wi-Fi 临时访问
+在运行网页版的电脑上开启本地服务后，手机连接同一个 Wi-Fi，
+访问“http://<电脑局域网IP>:端口/”即可。需要放行防火墙端口。
+
+注意：
+- 网页版的数据存在浏览器 localStorage，换浏览器、清缓存或换网址后，旧存档/战绩可能读不到。
+- 微信里直接点 HTML 文件可能被当成文件下载；让对方保存后用浏览器打开，或使用部署后的网址。
